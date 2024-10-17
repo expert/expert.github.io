@@ -38,8 +38,7 @@ export const DATA = {
       },
       LinkedIn: {
         name: "LinkedIn",
-        url: "https://www.linkedin.com/in/alexei-cernobai-2601a443/",
-        // icon: Icons.linkedin,
+        url: "https://www.linkedin.com/in/alexei-cernobai/",
 
         navbar: true,
       },
