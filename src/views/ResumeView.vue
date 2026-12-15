@@ -164,7 +164,7 @@ const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
   position: relative;
   z-index: 10;
   min-height: 100dvh;
-  padding: 24px 16px 64px;
+  padding: 88px 16px 64px;
   background: #e7e5e1;
   color: #1c1c1e;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -431,7 +431,7 @@ h3 {
   }
 
   body:has(.cv) canvas,
-  body:has(.cv) .menu,
+  body:has(.cv) .site-header,
   body:has(.cv) #video {
     display: none !important;
   }
