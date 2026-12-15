@@ -11,10 +11,10 @@
           </Transition>
         </span>
         for the web
-        <span class="measure" aria-hidden="true">
-          <span v-for="item in WORDS" :key="item" ref="measures">{{ item }}</span>
-        </span>
       </h1>
+      <span class="measure text-2xl md:text-5xl font-bold" aria-hidden="true">
+        <span v-for="item in WORDS" :key="item" ref="measures">{{ item }}</span>
+      </span>
       <p class="text-white w-full max-w-2xl text-center py-6">{{ DATA.summary }}</p>
       <div class="flex flex-wrap justify-center gap-3">
         <button class="btn btn-primary hidden sm:inline-flex" @click="startJourney">Explore my journey</button>

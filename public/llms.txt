@@ -18,8 +18,8 @@
 
 ## CV
 
-- Game developer and technical artist: https://expert.github.io/cv/Alexei-Cernobai-Game-Developer.pdf
-- Full-stack developer: https://expert.github.io/cv/Alexei-Cernobai-Full-Stack.pdf
+- [Game developer and technical artist](https://expert.github.io/resume/): web page, PDF at https://expert.github.io/cv/Alexei-Cernobai-Game-Developer.pdf
+- [Senior full-stack developer](https://expert.github.io/resume/fullstack/): web page, PDF at https://expert.github.io/cv/Alexei-Cernobai-Full-Stack.pdf
 
 ## Contact
 
