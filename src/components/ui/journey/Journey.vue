@@ -3,7 +3,6 @@ import { computed, ref } from "vue";
 import { BriefcaseBusiness, Check, Copy, Download, Gamepad2, Github, Linkedin, Mail } from "lucide-vue-next";
 import { DATA, yearsOf } from '@/data/resume.ts';
 import { emphasize } from "@/lib/utils";
-import ResumeCard from "@/components/ui/resume/ResumeCard.vue";
 import { useJourneyStore } from "@/stores/journey";
 
 const SKILL_COLUMNS = [
@@ -76,36 +75,34 @@ const contacts = [
     <div class="panel">
       <p class="kicker">{{ DATA.section.education.title }}</p>
       <h2>{{ DATA.section.education.headline }}</h2>
-      <ResumeCard
-        v-for="education in DATA.education"
-        :key="education.school"
-        :href="education.href"
-        :logoUrl="education.logoUrl"
-        :altText="education.school"
-        :title="education.school"
-        :subtitle="education.degree"
-        :period="`${education.start} – ${education.end}`"
-      />
+      <a v-for="education in DATA.education" :key="education.school" :href="education.href" target="_blank" class="school">
+        <img :src="education.logoUrl" :alt="education.school" />
+        <h3>{{ education.school }}</h3>
+        <p>{{ education.degree }}</p>
+        <p class="years">{{ education.start }} – {{ education.end }}</p>
+      </a>
     </div>
   </section>
 
   <section id="experience" data-step="3" class="screen">
-    <div class="panel">
+    <div class="panel long">
       <p class="kicker">{{ DATA.section.work.title }}</p>
       <h2>{{ DATA.section.work.headline }}</h2>
-      <ol class="career">
-        <li v-for="work in DATA.work" :key="work.company" :class="{ now: !work.end, early: Number(work.start) < 2016 }">
-          <span class="when">{{ work.start }} – {{ work.end ?? 'now' }}</span>
-          <div>
-            <h3>
-              {{ work.title }} ·
-              <a :href="work.href" target="_blank">{{ work.company }}</a>
-            </h3>
-            <p v-if="Number(work.start) >= 2016" class="what">{{ work.description }}</p>
-            <p v-if="Number(work.start) >= 2016" class="tags">{{ work.badges.join(' · ') }}</p>
-          </div>
-        </li>
-      </ol>
+      <div class="scroller">
+        <ol class="career">
+          <li v-for="work in DATA.work" :key="work.company" :class="{ now: !work.end, early: Number(work.start) < 2016 }">
+            <span class="when">{{ work.start }} – {{ work.end ?? 'now' }}</span>
+            <div>
+              <h3>
+                {{ work.title }} ·
+                <a :href="work.href" target="_blank">{{ work.company }}</a>
+              </h3>
+              <p v-if="Number(work.start) >= 2016" class="what">{{ work.description }}</p>
+              <p v-if="Number(work.start) >= 2016" class="tags">{{ work.badges.join(' · ') }}</p>
+            </div>
+          </li>
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -189,6 +186,51 @@ const contacts = [
   color: #e5e7eb;
 }
 
+.panel.long {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-right: 12px;
+}
+
+.scroller {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+}
+
+.school {
+  display: grid;
+  gap: 4px;
+  padding: 18px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 14px;
+  font-size: 14px;
+  color: #a1a1aa;
+}
+
+.school:hover {
+  border-color: #67e8f9;
+}
+
+.school img {
+  height: 64px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fff;
+  justify-self: start;
+}
+
+.school h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+}
+
 .kicker {
   font-size: 12px;
   letter-spacing: 0.14em;
@@ -197,6 +239,7 @@ const contacts = [
 }
 
 h2 {
+  text-wrap: balance;
   margin: 4px 0 18px;
   font-size: clamp(24px, 3vw, 34px);
   font-weight: 700;
