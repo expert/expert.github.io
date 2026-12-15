@@ -20,7 +20,10 @@ const triggerResize = () => {
 <template>
   <PresentationScene></PresentationScene>
   <header class="site-header">
-    <RouterLink to="/" class="name" @click="restartScene">Alexei Cernobai</RouterLink>
+    <RouterLink to="/" class="name" @click="restartScene">
+      Alexei Cernobai
+      <span class="role">Game developer · Technical artist · Full-stack</span>
+    </RouterLink>
     <nav class="menu-links">
       <a href="https://codefantasy.games/" target="_blank">Games</a>
       <RouterLink to="/resume" @click="triggerResize">Resume</RouterLink>
@@ -45,8 +48,24 @@ const triggerResize = () => {
 }
 
 .name {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
   font-weight: 700;
   letter-spacing: -0.01em;
+}
+
+.role {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #a1a1aa;
+}
+
+@media (max-width: 720px) {
+  .role {
+    display: none;
+  }
 }
 
 .menu-links {

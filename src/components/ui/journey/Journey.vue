@@ -202,6 +202,10 @@ const contacts = [
   mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
 }
 
+.scroller .career {
+  padding-bottom: 40px;
+}
+
 .school {
   display: grid;
   gap: 4px;

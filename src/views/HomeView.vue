@@ -10,7 +10,7 @@
         :key="section.id"
         :href="`#${section.id}`"
         :class="['dot', { active: step === index }]"
-        @click.prevent="scrollTo(section.id)"
+        @click.prevent="goTo($event, section.id)"
       >
         <span class="label">{{ section.label }}</span>
       </a>
@@ -38,6 +38,11 @@ const SECTIONS = [
 const home = useTemplateRef('home')
 const journeyStore = useJourneyStore()
 const { step } = storeToRefs(journeyStore)
+
+const goTo = (event: MouseEvent, id: string) => {
+  (event.currentTarget as HTMLElement).blur()
+  scrollTo(id)
+}
 
 const scrollTo = (id: string) => {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
