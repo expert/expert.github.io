@@ -83,9 +83,10 @@ gtm?.trackEvent({
 .home :deep(.screen) {
   display: flex;
   align-items: center;
-  min-height: 100dvh;
-  padding: 96px 0;
+  height: 100dvh;
+  padding: 80px 0 32px;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .hero-screen {
@@ -145,6 +146,6 @@ gtm?.trackEvent({
 
 <style>
 html:has(.home) {
-  scroll-snap-type: y proximity;
+  scroll-snap-type: y mandatory;
 }
 </style>

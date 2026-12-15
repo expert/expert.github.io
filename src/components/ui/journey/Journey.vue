@@ -175,6 +175,10 @@ const contacts = [
 
 <style scoped>
 .panel {
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.2) transparent;
   width: min(560px, calc(100vw - 32px));
   margin-left: clamp(16px, 6vw, 96px);
   padding: 28px;
