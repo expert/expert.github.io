@@ -40,6 +40,8 @@ const LINE = 16
 const SETTLE = 900
 const QUIET = 180
 
+const phone = window.matchMedia('(max-width: 760px)')
+
 const home = useTemplateRef('home')
 const journeyStore = useJourneyStore()
 const { step } = storeToRefs(journeyStore)
@@ -56,6 +58,7 @@ const scrollTo = (id: string) => {
 const observer = new IntersectionObserver(
   entries => entries
     .filter(entry => entry.isIntersecting)
+    .filter(() => !phone.matches)
     .forEach(entry => journeyStore.setStep(Number((entry.target as HTMLElement).dataset.step))),
   { rootMargin: '-50% 0px -50% 0px' }
 )
@@ -82,6 +85,12 @@ const scrollsInside = (target: EventTarget | null, delta: number) => {
 let wheel = 0
 let lastWheel = 0
 let lockedUntil = 0
+
+const onPhone = () => {
+  if (phone.matches) {
+    journeyStore.setStep(0)
+  }
+}
 
 const onWheel = (event: WheelEvent) => {
   const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * LINE : event.deltaY
@@ -121,12 +130,14 @@ onMounted(() => {
   home.value?.querySelectorAll('[data-step]').forEach(section => observer.observe(section))
   window.addEventListener('keydown', onKey)
   window.addEventListener('wheel', onWheel, { passive: false })
+  phone.addEventListener('change', onPhone)
 })
 
 onBeforeUnmount(() => {
   observer.disconnect()
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('wheel', onWheel)
+  phone.removeEventListener('change', onPhone)
 })
 
 const gtm: GtmSupport | undefined = useGtm()
@@ -201,8 +212,14 @@ gtm?.trackEvent({
 }
 
 @media (max-width: 760px) {
-  .label {
+  .dots {
     display: none;
+  }
+
+  .home :deep(.screen:not(.hero-screen)) {
+    height: auto;
+    padding: 12px 0;
+    scroll-margin-top: 64px;
   }
 }
 </style>
@@ -210,5 +227,11 @@ gtm?.trackEvent({
 <style>
 html:has(.home) {
   scroll-snap-type: y mandatory;
+}
+
+@media (max-width: 760px) {
+  html:has(.home) {
+    scroll-snap-type: none;
+  }
 }
 </style>

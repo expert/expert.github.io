@@ -68,6 +68,14 @@ const triggerResize = () => {
   }
 }
 
+@media (max-width: 760px) {
+  .site-header {
+    padding-block: 14px;
+    background: rgb(4 6 16 / 0.8);
+    backdrop-filter: blur(12px);
+  }
+}
+
 .menu-links {
   display: flex;
   gap: 24px;

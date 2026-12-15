@@ -145,9 +145,9 @@ const contacts = [
           <Mail :size="18" />
           {{ DATA.contact.email }}
         </a>
-        <button @click="copyEmail">
+        <button aria-label="Copy email" @click="copyEmail">
           <component :is="copied ? Check : Copy" :size="16" />
-          {{ copied ? 'Copied' : 'Copy' }}
+          <span class="copy-label">{{ copied ? 'Copied' : 'Copy' }}</span>
         </button>
       </div>
       <div class="links">
@@ -200,6 +200,40 @@ const contacts = [
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 0.18) transparent;
   mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+}
+
+@media (max-width: 760px) {
+  .panel,
+  .panel.long {
+    max-height: none;
+    margin: 0 16px;
+    padding: 20px;
+    overflow: visible;
+  }
+
+  .scroller {
+    overflow: visible;
+    padding-right: 0;
+    mask-image: none;
+  }
+
+  .scroller .career {
+    padding-bottom: 0;
+  }
+
+  .email {
+    gap: 8px;
+    padding-left: 12px;
+    font-size: 14px;
+  }
+
+  .email a {
+    min-width: 0;
+  }
+
+  .copy-label {
+    display: none;
+  }
 }
 
 .scroller .career {

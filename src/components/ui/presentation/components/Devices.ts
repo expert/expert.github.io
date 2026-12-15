@@ -21,6 +21,7 @@ type Media = {
 const TABLE = new THREE.Vector3(-143, 1.92, 261)
 const VIEW = CameraData[4]
 const ANISOTROPY = 8
+const PHONE = window.matchMedia('(max-width: 760px)')
 
 const SCREEN_LEVEL = 0.85
 
@@ -133,6 +134,9 @@ export const initializeDevices = (world: THREE.Object3D, store: StoreGeneric) =>
   let request = 0
 
   const show = async (src: string) => {
+    if (PHONE.matches) {
+      return
+    }
     const ticket = ++request
     const [[laptop, phone], next] = await Promise.all([devices, loadMedia(src)])
     if (ticket !== request) {
@@ -161,4 +165,5 @@ export const initializeDevices = (world: THREE.Object3D, store: StoreGeneric) =>
   })
 
   watch(media, show)
+  PHONE.addEventListener('change', () => show(media.value))
 }
