@@ -4,7 +4,7 @@
       <div class="flex-none pt-6 pl-6">
         <Avatar class="border size-12 m-auto bg-muted-background dark:bg-foreground">
           <AvatarImage :src="logoUrl" :alt="altText" class="object-contain" />
-          <AvatarFallback>{{ altText[0] }}</AvatarFallback>
+          <AvatarFallback class="bg-white text-black font-bold">{{ altText[0] }}</AvatarFallback>
         </Avatar>
       </div>
       <div class="flex-grow ml-4 items-center flex-col group">
