@@ -13,13 +13,17 @@ const WINDOW_WARM = new THREE.Color(0xffb15e).multiplyScalar(1.7)
 const WINDOW_COOL = new THREE.Color(0x9cc6ff).multiplyScalar(1.2)
 const HOSPITAL_CROSS = new THREE.Color(0xff2b2b).multiplyScalar(7)
 const LAMP = new THREE.Color(0xffd08a).multiplyScalar(3.5)
+const SCHOOL_SIGN = new THREE.Color(0xffd27a).multiplyScalar(2.6)
+const SCHOOL_LETTERS = new THREE.Box3(new THREE.Vector3(7, 18.3, -5.5), new THREE.Vector3(8, 21.7, 5.5))
 const WINDOWS_LIT = 0.7
 const LAMP_POOL_RADIUS = 9
+const PANE_GAP = 2
 
 const isVehicle = (mesh: THREE.Object3D) => /WHEEL|^BODY|^Body/.test(mesh.name)
 const isHospital = (mesh: THREE.Object3D) => mesh.name.startsWith('HOSPITAL')
 const isStreetLamp = (mesh: THREE.Object3D) => mesh.name.startsWith('LIGHT_STREET')
 const isTennisCourt = (mesh: THREE.Object3D) => mesh.name.startsWith('TENNIS')
+const isSchool = (mesh: THREE.Object3D) => mesh.name.startsWith('SCHOOL')
 
 const readPixels = (image: CanvasImageSource & { width: number, height: number }): Pixels => {
   const canvas = document.createElement('canvas')
@@ -60,6 +64,31 @@ const glowMask = (atlas: Pixels, windows: Rgb[], signs: Rgb[]): GlowMask => {
   }
 }
 
+const joinPanes = (
+  geometry: THREE.BufferGeometry,
+  panes: number[],
+  root: (vertex: number) => number,
+  groups: number[]
+) => {
+  const position = geometry.getAttribute('position')
+  const centers = new Map<number, { sum: THREE.Vector3, count: number }>()
+  for (const vertex of new Set(panes)) {
+    const group = root(vertex)
+    const center = centers.get(group) ?? { sum: new THREE.Vector3(), count: 0 }
+    center.sum.add(new THREE.Vector3().fromBufferAttribute(position, vertex))
+    center.count++
+    centers.set(group, center)
+  }
+  const points = [...centers].map(([group, { sum, count }]) => ({ group, center: sum.divideScalar(count) }))
+  points.forEach((pane, i) => {
+    for (const other of points.slice(i + 1)) {
+      if (pane.center.distanceTo(other.center) < PANE_GAP) {
+        groups[root(other.group)] = root(pane.group)
+      }
+    }
+  })
+}
+
 const assignWindowSeeds = (geometry: THREE.BufferGeometry, isWindow: UvTest) => {
   const uv = geometry.getAttribute('uv')
   const corners = geometry.index ? geometry.index.array : Array.from({ length: uv.count }, (_, i) => i)
@@ -72,13 +101,16 @@ const assignWindowSeeds = (geometry: THREE.BufferGeometry, isWindow: UvTest) => 
     return vertex
   }
 
+  const panes: number[] = []
   for (let i = 0; i < corners.length; i += 3) {
     const [a, b, c] = [corners[i], corners[i + 1], corners[i + 2]]
     if (isWindow(uv.getX(a), uv.getY(a))) {
       groups[root(b)] = root(a)
       groups[root(c)] = root(a)
+      panes.push(a, b, c)
     }
   }
+  joinPanes(geometry, panes, root, groups)
 
   const seedOf = new Map<number, number>()
   const seeds = Float32Array.from(groups, (_, vertex) => {
@@ -168,6 +200,25 @@ const LampPools = (positions: THREE.Vector3[]) => {
   return pools
 }
 
+const SchoolSign = (school: THREE.Mesh) => {
+  const source = school.geometry.toNonIndexed()
+  const position = source.getAttribute('position')
+  const triangle = new THREE.Triangle()
+  const center = new THREE.Vector3()
+  const letters: number[] = []
+  for (let i = 0; i < position.count; i += 3) {
+    triangle.setFromAttributeAndIndices(position, i, i + 1, i + 2)
+    if (SCHOOL_LETTERS.containsPoint(triangle.getMidpoint(center))) {
+      for (let corner = i; corner < i + 3; corner++) {
+        letters.push(position.getX(corner) + 0.02, position.getY(corner), position.getZ(corner))
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(letters, 3))
+  return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: SCHOOL_SIGN }))
+}
+
 const HospitalLight = (hospital: THREE.Mesh, cross: GlowMask) => {
   const light = new THREE.PointLight(0xff3030, 1600, 45)
   light.position.copy(glowCenter(hospital, cross.isSign)).add(new THREE.Vector3(-6, 0, 0))
@@ -201,6 +252,9 @@ const lightUpCity = (city: THREE.Object3D, scene: THREE.Object3D) => {
       if (isHospital(mesh)) {
         mesh.material = hospitalMaterial
         scene.add(HospitalLight(mesh, hospital))
+      } else if (isSchool(mesh)) {
+        mesh.material = buildingMaterial
+        mesh.add(SchoolSign(mesh))
       } else if (isStreetLamp(mesh)) {
         mesh.material = lampMaterial
         lampPositions.push(glowCenter(mesh, lamps.isSign))
