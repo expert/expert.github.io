@@ -31,6 +31,8 @@ const windowSize = () => {
 
 export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 	const scene = new THREE.Scene();
+	const world = new THREE.Group();
+	scene.add(world);
 	const journeyStore = store()
 	const getSize = windowSize()
 
@@ -81,26 +83,26 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 	)
 	
 	const componentGlobe = registerComponent(
-		() => initializeGlobe(scene),
+		() => initializeGlobe(scene, world),
 		(globe, time) => animateGlobe(globe, time)
 	)
 
 	const componentCity = registerComponent(
-		() => initializeCity(scene),
+		() => initializeCity(world),
 		(city, time) => {
 			animateCity(time)
 		}
 	)
 
 	const componentNotebook = registerComponent(
-		() => initializeNotebook(scene, journeyStore),
+		() => initializeNotebook(world, journeyStore),
 		(notebook, time) => {
 			animateNotebook(notebook, time, camera)
 		}
 	)
 
 	const componentSmartphone = registerComponent(
-		() => initializeSmartphone(scene, journeyStore),
+		() => initializeSmartphone(world, journeyStore),
 		(smartphone, time) => {
 			animateSmartphone(smartphone, time, camera)
 		}

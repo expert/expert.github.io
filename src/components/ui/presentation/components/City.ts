@@ -5,7 +5,7 @@ const City = function() {
   console.log('Should start the city')
 }
 
-const initializeCity = (scene: THREE.Scene) => {
+const initializeCity = (scene: THREE.Object3D) => {
   const city = City()
 
   const cityModel = loadModel('/assets/gltf/city.glb').then(model => {

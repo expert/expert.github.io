@@ -1,12 +1,14 @@
 import * as THREE from 'three'
 import land from '../data/land.json'
 
-export const GLOBE_CENTER = new THREE.Vector3(0, 700, 0)
+export const descent = { value: 0 }
 
 const RADIUS = 70
 const CHISINAU = { lat: 47.01, lon: 28.86 }
 const SWAY = 0.35
-const TILT = 0.7
+const HERO_SCALE = 0.02
+const SINK = 2
+const UP = new THREE.Vector3(0, 1, 0)
 
 const toSurface = (lat: number, lon: number, radius = RADIUS) => {
   const phi = THREE.MathUtils.degToRad(90 - lat)
@@ -27,11 +29,14 @@ type Rim = {
   inner?: boolean
 }
 
+const fading = (material: THREE.Material, from: number, to: number) => ({ material, from, to })
+
 const rimMaterial = ({ color, base = 0x000000, power, side, additive, inner = false }: Rim) => new THREE.ShaderMaterial({
   uniforms: {
     color: { value: new THREE.Color(color) },
     base: { value: new THREE.Color(base) },
-    power: { value: power }
+    power: { value: power },
+    opacity: { value: 1 }
   },
   vertexShader: `
     varying vec3 vNormal;
@@ -47,17 +52,18 @@ const rimMaterial = ({ color, base = 0x000000, power, side, additive, inner = fa
     uniform vec3 color;
     uniform vec3 base;
     uniform float power;
+    uniform float opacity;
     varying vec3 vNormal;
     varying vec3 vView;
     void main() {
       float facing = abs(dot(normalize(vNormal), normalize(vView)));
       float rim = ${inner ? 'pow(clamp(facing * 2.2, 0.0, 1.0), power) * 0.9' : 'pow(1.0 - facing, power)'};
-      gl_FragColor = vec4(mix(base, color, rim), ${additive ? 'rim' : '1.0'});
+      gl_FragColor = vec4(mix(base, color, rim), ${additive ? 'rim' : '1.0'} * opacity);
       #include <colorspace_fragment>
     }
   `,
   side,
-  transparent: additive,
+  transparent: true,
   blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
   depthWrite: !additive
 })
@@ -96,67 +102,87 @@ const Land = () => {
     size: 1.25,
     map: dotTexture(),
     alphaTest: 0.5,
+    transparent: true,
     fog: false
   }))
 }
 
 const Pin = () => {
   const pin = new THREE.Group()
-  const surface = toSurface(CHISINAU.lat, CHISINAU.lon)
-  const normal = surface.clone().normalize()
   const glow = new THREE.Color(0x67e8f9).multiplyScalar(4)
+  const solid = () => new THREE.MeshBasicMaterial({ color: glow, transparent: true, fog: false })
 
-  const head = new THREE.Mesh(
-    new THREE.SphereGeometry(1.6, 16, 12),
-    new THREE.MeshBasicMaterial({ color: glow, fog: false })
-  )
-  head.position.copy(surface).addScaledVector(normal, 9)
+  const head = new THREE.Mesh(new THREE.SphereGeometry(1.6, 16, 12), solid())
+  head.position.y = 9
 
-  const beam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.25, 0.25, 9, 8),
-    new THREE.MeshBasicMaterial({ color: glow, fog: false })
-  )
-  beam.position.copy(surface).addScaledVector(normal, 4.5)
-  beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal)
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 9, 8), solid())
+  beam.position.y = 4.5
 
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(2.2, 2.8, 48),
     new THREE.MeshBasicMaterial({ color: glow, transparent: true, side: THREE.DoubleSide, fog: false })
   )
-  ring.position.copy(surface).addScaledVector(normal, 0.3)
-  ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal)
+  ring.position.y = 0.3
+  ring.rotation.x = -Math.PI / 2
 
   pin.add(head, beam, ring)
   return { pin, ring }
 }
 
-const facingYaw = () => {
-  const { x, z } = toSurface(CHISINAU.lat, CHISINAU.lon)
-  return -Math.atan2(x, z)
+const smoothstep = (from: number, to: number, value: number) => THREE.MathUtils.smoothstep(value, from, to)
+
+export const initializeGlobe = (scene: THREE.Scene, world: THREE.Object3D) => {
+  const globe = new THREE.Group()
+  const ocean = Ocean()
+  const land = Land()
+  const atmosphere = Atmosphere()
+  globe.add(ocean, land, atmosphere)
+
+  const { pin, ring } = Pin()
+  scene.add(globe, pin)
+
+  const align = new THREE.Quaternion().setFromUnitVectors(toSurface(CHISINAU.lat, CHISINAU.lon).normalize(), UP)
+  const fades = [
+    fading(ocean.material, 0.55, 0.9),
+    fading(land.material, 0.55, 0.9),
+    fading(atmosphere.material, 0.3, 0.7),
+    ...pin.children.map(part => fading((part as THREE.Mesh).material as THREE.Material, 0.1, 0.45))
+  ]
+
+  return { globe, pin, ring, world, align, fades }
 }
 
-export const initializeGlobe = (scene: THREE.Scene) => {
-  const globe = new THREE.Group()
-  const { pin, ring } = Pin()
-  globe.add(Ocean(), Land(), pin)
-  globe.position.copy(GLOBE_CENTER)
-  globe.rotation.set(TILT, facingYaw(), 0)
+const spin = new THREE.Quaternion()
 
-  const atmosphere = Atmosphere()
-  atmosphere.position.copy(GLOBE_CENTER)
-
-  scene.add(globe, atmosphere)
-  return { globe, ring, yaw: globe.rotation.y }
+const setOpacity = (material: THREE.Material, opacity: number) => {
+  if (material instanceof THREE.ShaderMaterial) {
+    material.uniforms.opacity.value = opacity
+  } else {
+    material.opacity = opacity
+  }
 }
 
 export const animateGlobe = (
-  { globe, ring, yaw }: ReturnType<typeof initializeGlobe>,
+  { globe, pin, ring, world, align, fades }: ReturnType<typeof initializeGlobe>,
   time: number
 ) => {
   const seconds = time / 1000
-  globe.rotation.y = yaw + Math.sin(seconds * 0.15) * SWAY
+  const scale = HERO_SCALE ** (1 - descent.value)
+  world.scale.setScalar(scale)
+
+  const growth = scale / HERO_SCALE
+  globe.scale.setScalar(growth)
+  globe.position.set(0, -(RADIUS * growth + SINK * scale), 0)
+  globe.quaternion.copy(spin.setFromAxisAngle(UP, Math.sin(seconds * 0.15) * SWAY)).multiply(align)
+  globe.visible = descent.value < 0.9
+
+  for (const { material, from, to } of fades) {
+    setOpacity(material, 1 - smoothstep(from, to, descent.value))
+  }
+  pin.visible = descent.value < 0.45
+
   const pulse = (seconds * 0.6) % 1
   ring.scale.setScalar(1 + pulse * 3)
-  const material = ring.material as THREE.MeshBasicMaterial
-  material.opacity = 1 - pulse
+  const ringMaterial = ring.material as THREE.MeshBasicMaterial
+  ringMaterial.opacity = (1 - pulse) * (1 - smoothstep(0.1, 0.45, descent.value))
 }

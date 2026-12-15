@@ -47,7 +47,7 @@ const scaleModelSize = (model: THREE.Mesh) => {
   }
 }
 
-const initializeNotebook = (scene: THREE.Scene, store: StoreGeneric) => {
+const initializeNotebook = (scene: THREE.Object3D, store: StoreGeneric) => {
   const notebook = Notebook()
 
   const { video: videoUrl, isPhoneVideo } = storeToRefs(store) 

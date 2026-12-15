@@ -8,6 +8,7 @@ import CameraData from '@/components/ui/presentation/data/camera.json'
 import { none } from '@/lib/functional/option';
 import { type StoreGeneric, storeToRefs } from 'pinia';
 import { watch } from 'vue';
+import { descent } from './Globe';
 
 type Point3D = {
   x: number,
@@ -183,10 +184,17 @@ const lerpHeading = (from: Heading, to: Heading, t: number): Heading => ({
   pitch: THREE.MathUtils.lerp(from.pitch, to.pitch, t)
 })
 
-const flightPath = (from: THREE.Vector3, to: THREE.Vector3) => {
+const DIVE = new THREE.Vector3(0, 90, 0)
+
+const flightPath = (from: THREE.Vector3, to: THREE.Vector3, dive: boolean) => {
   const distance = from.distanceTo(to)
-  const apex = from.clone().lerp(to, 0.5).add(new THREE.Vector3(0, distance * 0.3, 0))
+  const apex = dive ? DIVE : from.clone().lerp(to, 0.5).add(new THREE.Vector3(0, distance * 0.3, 0))
   return new THREE.QuadraticBezierCurve3(from, apex, to)
+}
+
+const descentAt = (from: number, to: number, progress: number) => {
+  const t = to > from ? Math.min(1, progress / 0.85) : Math.max(0, (progress - 0.15) / 0.85)
+  return THREE.MathUtils.lerp(from, to, t)
 }
 
 const flightDuration = (path: THREE.Curve<THREE.Vector3>) => THREE.MathUtils.clamp(path.getLength() / 140, 1.8, 3.6)
@@ -205,7 +213,9 @@ const movementCamera: MovementCameraType = (camera, controls, cameraSteps) => {
 
     const destination = toVector(stepInfo.value.position)
     const target = toVector(stepInfo.value.lookAt)
-    const path = flightPath(camera.position.clone(), destination)
+    const fromDescent = descent.value
+    const toDescent = step === 0 ? 0 : 1
+    const path = flightPath(camera.position.clone(), destination, fromDescent !== toDescent)
     const fromHeading = headingOf(camera.getWorldDirection(new THREE.Vector3()))
     const toHeading = headingOf(target.clone().sub(destination).normalize())
     const fromFov = camera.fov
@@ -225,6 +235,7 @@ const movementCamera: MovementCameraType = (camera, controls, cameraSteps) => {
         lookPoint.copy(camera.position).add(directionOf(lerpHeading(fromHeading, toHeading, progress.value)))
         camera.lookAt(lookPoint)
         camera.fov = THREE.MathUtils.lerp(fromFov, toFov, progress.value)
+        descent.value = descentAt(fromDescent, toDescent, progress.value)
         camera.updateProjectionMatrix()
       },
       onComplete: () => {

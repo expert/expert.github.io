@@ -174,7 +174,7 @@ const HospitalLight = (hospital: THREE.Mesh, cross: GlowMask) => {
   return light
 }
 
-const lightUpCity = (city: THREE.Object3D, scene: THREE.Scene) => {
+const lightUpCity = (city: THREE.Object3D, scene: THREE.Object3D) => {
   city.updateMatrixWorld(true)
   const meshes: THREE.Mesh[] = []
   city.traverse(child => {

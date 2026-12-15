@@ -42,7 +42,7 @@ const scaleModelSize = (model: THREE.Mesh) => {
     hide: () =>  model.scale.set(0, 0, 0)
   }
 }
-const initializeSmartphone = (scene: THREE.Scene, store: StoreGeneric) => {
+const initializeSmartphone = (scene: THREE.Object3D, store: StoreGeneric) => {
   const smartphone = Smartphone()
 
   const { video: videoUrl, isPhoneVideo } = storeToRefs(store) 
