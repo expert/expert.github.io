@@ -431,8 +431,7 @@ h3 {
   }
 
   body:has(.cv) canvas,
-  body:has(.cv) .site-header,
-  body:has(.cv) #video {
+  body:has(.cv) .site-header {
     display: none !important;
   }
 }

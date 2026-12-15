@@ -29,9 +29,9 @@ const project = computed(() => DATA.projects.find(item => item.title === selecte
 
 const selectProject = (title: string) => {
   selected.value = title
-  const { video } = DATA.projects.find(item => item.title === title)!
-  if (video) {
-    journeyStore.setVideo(video)
+  const { media } = DATA.projects.find(item => item.title === title)!
+  if (media) {
+    journeyStore.setMedia(media)
   }
 }
 

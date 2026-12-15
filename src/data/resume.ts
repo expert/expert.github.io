@@ -318,7 +318,7 @@ export const DATA = {
       technologies: ["TypeScript", "Three.js", "Blender", "Poki", "CrazyGames"],
       links: [{ type: "Play", href: "https://codefantasy.games/play/safari/" }],
       image: "",
-      video: "/assets/videos/safari-rally.mp4",
+      media: "/assets/videos/safari-rally.mp4",
     },
     {
       title: "Final Space",
@@ -333,7 +333,7 @@ export const DATA = {
         { type: "Play", href: "https://codefantasy.games/play/final-space/" },
       ],
       image: "",
-      video: "/assets/videos/final-space.mp4",
+      media: "/assets/videos/final-space.mp4",
     },
     {
       title: "Creative Factory",
@@ -345,7 +345,7 @@ export const DATA = {
       technologies: ["Three.js", "A-Frame", "WebXR", "Blender"],
       links: [{ type: "Website", href: "https://bullyentertainment.8thwall.app/creativefactory/" }],
       image: "",
-      video: "/assets/videos/creative.mp4",
+      media: "/assets/videos/creative.mp4",
     },
     {
       title: "WholeSum",
@@ -357,7 +357,7 @@ export const DATA = {
       technologies: ["Next.js", "React", "TypeScript", "AWS", "Stripe"],
       links: [{ type: "Website", href: "https://wholesum.tech/" }],
       image: "",
-      video: "",
+      media: "/assets/images/wholesum.jpg",
     },
     {
       title: "Melsonic",
@@ -369,7 +369,7 @@ export const DATA = {
       technologies: ["Next.js", "React", "TypeScript", "Web Audio"],
       links: [{ type: "Website", href: "https://melsonic.com/" }],
       image: "",
-      video: "",
+      media: "/assets/images/melsonic.jpg",
     },
     {
       title: "Emerging Markets",
@@ -381,7 +381,7 @@ export const DATA = {
       technologies: ["Three.js", "Vue", "TypeScript", "iOS WKWebView"],
       links: [{ type: "Video", href: "https://www.youtube.com/watch?v=cJoFPKdfNKQ" }],
       image: "",
-      video: "/assets/videos/emerging-markets.mp4",
+      media: "/assets/videos/emerging-markets.mp4",
     },
     {
       title: "TravelBusinessClass CRM",
@@ -393,7 +393,7 @@ export const DATA = {
       technologies: ["Vue 3", "Nuxt 3", "TypeScript", "WebSocket", "Tailwind CSS"],
       links: [{ type: "Website", href: "https://travelbusinessclass.com/" }],
       image: "",
-      video: "/assets/videos/Travelbusinessclass.mp4",
+      media: "/assets/videos/Travelbusinessclass.mp4",
     },
     {
       title: "Ferienchecker.at",
@@ -405,7 +405,7 @@ export const DATA = {
       technologies: ["Nuxt", "Vue", "Node.js", "Koa", "MySQL", "PayPal"],
       links: [{ type: "Website", href: "https://ferienchecker.at/" }],
       image: "",
-      video: "/assets/videos/ferienchecker.mp4",
+      media: "/assets/videos/ferienchecker.mp4",
     },
     {
       title: "Wealty",
@@ -417,7 +417,7 @@ export const DATA = {
       technologies: ["Vue", "WordPress", "Tailwind CSS", "UI/UX"],
       links: [],
       image: "",
-      video: "/assets/videos/wealty.mp4",
+      media: "/assets/videos/wealty.mp4",
     },
     {
       title: "Realtyspace",
@@ -429,7 +429,7 @@ export const DATA = {
       technologies: ["WordPress", "Sass", "Bootstrap", "Theme development"],
       links: [],
       image: "",
-      video: "/assets/videos/realtyspace.mp4",
+      media: "/assets/videos/realtyspace.mp4",
     },
   ],
 }

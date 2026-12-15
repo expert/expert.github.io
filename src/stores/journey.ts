@@ -7,18 +7,14 @@ import { ref, computed } from 'vue'
 export const useJourneyStore = defineStore('journey', () => {
   const step = ref(0)
   const name = ref('Alexei')
-  const video = ref('/assets/videos/safari-rally.mp4')
+  const media = ref('/assets/videos/safari-rally.mp4')
   const doubleCount = computed(() => step.value * 2)
   const setStep = function (s: number) {
     step.value = s
   }
-  const setVideo = function(url: string) {
-    video.value = url
+  const setMedia = function(url: string) {
+    media.value = url
   }
 
-  const isPhoneVideo = computed(() => {
-    return video.value === '/assets/videos/creative.mp4'
-  })
-
-  return { step, name, doubleCount, setStep, video, setVideo, isPhoneVideo }
+  return { step, name, doubleCount, setStep, media, setMedia }
 })

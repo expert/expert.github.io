@@ -9,8 +9,7 @@ import { initializeNight, animateNight } from './components/Night';
 import { createComposer } from './components/PostProcessing';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { initializeCamera, animateCamera } from './components/Camera';
-import { animateNotebook, initializeNotebook } from './components/Notebook';
-import { initializeSmartphone, animateSmartphone } from './components/Smartphone';
+import { initializeDevices } from './components/Devices';
 import { useJourneyStore  } from '@/stores/journey';
 import router from '@/router';
 
@@ -100,19 +99,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 		(home, time) => animateHome(home, time)
 	)
 
-	const componentNotebook = registerComponent(
-		() => initializeNotebook(world, journeyStore),
-		(notebook, time) => {
-			animateNotebook(notebook, time, camera)
-		}
-	)
-
-	const componentSmartphone = registerComponent(
-		() => initializeSmartphone(world, journeyStore),
-		(smartphone, time) => {
-			animateSmartphone(smartphone, time, camera)
-		}
-	)
+	initializeDevices(world, journeyStore)
 
 	function animate(time: number) {
 		componentNight(time)
