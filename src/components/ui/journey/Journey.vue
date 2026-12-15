@@ -172,7 +172,7 @@ watch(step, (v) => {
       </Card>
     </div>
 
-    <Stepper v-model="currentStep" class="bg-white dark:bg-black p-2 rounded-md mt-2">
+    <Stepper v-model="currentStep" :linear="false" class="bg-white dark:bg-black p-2 rounded-md mt-2">
       <StepperItem v-for="(title, index) of stepper" :step="index">
         <StepperTrigger>
           <StepperIndicator>{{ index + 1 }}</StepperIndicator>
