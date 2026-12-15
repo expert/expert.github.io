@@ -18,9 +18,9 @@
       <p class="text-white w-full max-w-2xl text-center py-6">{{ DATA.summary }}</p>
       <div class="flex flex-wrap justify-center gap-3">
         <button class="btn btn-primary hidden sm:inline-flex" @click="startJourney">Explore my journey</button>
-        <RouterLink class="btn btn-primary sm:hidden" to="/resume">Show resume</RouterLink>
+        <RouterLink class="btn btn-primary sm:hidden" to="/resume/">Show resume</RouterLink>
         <a class="btn btn-outline text-white" :href="DATA.contact.social.Games.url" target="_blank">Play my games</a>
-        <RouterLink class="btn btn-outline text-white hidden sm:inline-flex" to="/resume">Resume</RouterLink>
+        <RouterLink class="btn btn-outline text-white hidden sm:inline-flex" to="/resume/">Resume</RouterLink>
       </div>
     </div>
   </div>

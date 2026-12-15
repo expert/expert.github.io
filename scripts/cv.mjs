@@ -36,7 +36,7 @@ try {
       '--no-pdf-header-footer',
       '--virtual-time-budget=8000',
       `--print-to-pdf=${resolve(OUT, file)}`,
-      `http://localhost:${PORT}/#/resume/${track}`,
+      `http://localhost:${PORT}/resume/${track}/`,
     ], { stdio: 'ignore' })
     console.log(`public/cv/${file}`)
   }

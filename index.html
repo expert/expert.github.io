@@ -2,6 +2,9 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      if (location.hash.indexOf('#/') === 0) history.replaceState(null, '', location.hash.slice(1));
+    </script>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" href="/icon.png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -13,7 +16,7 @@
     <link rel="canonical" href="https://expert.github.io/" />
 
     <meta property="og:type" content="profile" />
-    <meta property="og:title" content="Alexei Cernobai · Game developer and technical artist" />
+    <meta property="og:title" content="Alexei Cernobai · Game developer and technical artist, Three.js and full-stack web" />
     <meta property="og:description" content="HTML5 games and interactive 3D for the web, with 15+ years of full-stack work behind them." />
     <meta property="og:url" content="https://expert.github.io/" />
     <meta property="og:image" content="https://expert.github.io/assets/images/og.jpg" />

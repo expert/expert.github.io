@@ -4,9 +4,9 @@ import { DATA, yearsOf, type Track } from '@/data/resume'
 
 const props = defineProps<{ track: Track }>()
 
-const TRACKS: { id: Track; label: string; pdf: string }[] = [
-  { id: 'games', label: 'Games & Technical Art', pdf: '/cv/Alexei-Cernobai-Game-Developer.pdf' },
-  { id: 'fullstack', label: 'Full-Stack', pdf: '/cv/Alexei-Cernobai-Full-Stack.pdf' },
+const TRACKS: { id: Track; label: string; path: string; pdf: string }[] = [
+  { id: 'games', label: 'Games & Technical Art', path: '/resume/', pdf: '/cv/Alexei-Cernobai-Game-Developer.pdf' },
+  { id: 'fullstack', label: 'Full-Stack', path: '/resume/fullstack/', pdf: '/cv/Alexei-Cernobai-Full-Stack.pdf' },
 ]
 
 const MAX_YEARS = 15
@@ -58,7 +58,7 @@ const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
       <RouterLink
         v-for="option in TRACKS"
         :key="option.id"
-        :to="`/resume/${option.id}`"
+        :to="option.path"
         :class="['cv-tab', { active: option.id === track }]"
       >
         {{ option.label }}

@@ -43,7 +43,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 	}
 
 	window.addEventListener("resize", onWindowResize, false);
-	window.addEventListener("hashchange", onWindowResize, false)
+	router.afterEach(() => setTimeout(onWindowResize))
 
 	function onWindowResize() {
 		if(!getSize) {

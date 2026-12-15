@@ -29,7 +29,7 @@ const triggerResize = () => {
     </RouterLink>
     <nav class="menu-links">
       <a href="https://codefantasy.games/" target="_blank">Games</a>
-      <RouterLink to="/resume" class="cta" @click="triggerResize">Resume</RouterLink>
+      <RouterLink to="/resume/" class="cta" @click="triggerResize">Resume</RouterLink>
     </nav>
   </header>
   <main>
