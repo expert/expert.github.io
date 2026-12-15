@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Ref } from 'vue';
 import { initializeGlobe, animateGlobe } from './components/Globe';
 import { initializeCity, animateCity } from './components/City';
+import { initializeHome, animateHome } from './components/Home';
 import { initializeNight, animateNight } from './components/Night';
 import { createComposer } from './components/PostProcessing';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -94,6 +95,11 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 		}
 	)
 
+	const componentHome = registerComponent(
+		() => initializeHome(world),
+		(home, time) => animateHome(home, time)
+	)
+
 	const componentNotebook = registerComponent(
 		() => initializeNotebook(world, journeyStore),
 		(notebook, time) => {
@@ -112,6 +118,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 		componentNight(time)
 		cameraComponent(time)
 		componentGlobe(time)
+		componentHome(time)
 		// componentCity(time)
 
 	}
