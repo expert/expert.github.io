@@ -129,6 +129,10 @@ export const DATA = {
         name: "Portfolio",
         url: "https://expert.github.io/",
       },
+      Upwork: {
+        name: "Upwork",
+        url: "https://www.upwork.com/freelancers/~01e0744dacdd205429",
+      },
     },
   },
   section: {

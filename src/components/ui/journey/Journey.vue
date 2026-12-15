@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { BriefcaseBusiness, Check, Copy, Download, Gamepad2, Github, Linkedin, Mail } from "lucide-vue-next";
 import { DATA, yearsOf } from '@/data/resume.ts';
 import { emphasize } from "@/lib/utils";
 import ResumeCard from "@/components/ui/resume/ResumeCard.vue";
@@ -43,9 +44,10 @@ const copyEmail = async () => {
 }
 
 const contacts = [
-  DATA.contact.social.LinkedIn,
-  DATA.contact.social.Games,
-  DATA.contact.social.GitHub,
+  { link: DATA.contact.social.LinkedIn, icon: Linkedin },
+  { link: DATA.contact.social.Games, icon: Gamepad2 },
+  { link: DATA.contact.social.GitHub, icon: Github },
+  { link: DATA.contact.social.Upwork, icon: BriefcaseBusiness },
 ]
 </script>
 
@@ -141,18 +143,31 @@ const contacts = [
       <div class="prose-text">
         <p>Open to <strong>game developer</strong>, <strong>technical artist</strong> and <strong>full-stack</strong> roles. Remote, from Chișinău.</p>
       </div>
-      <button class="email" @click="copyEmail">
-        <span>{{ DATA.contact.email }}</span>
-        <span class="years">{{ copied ? 'Copied' : 'Copy' }}</span>
-      </button>
+      <div class="email">
+        <a :href="`mailto:${DATA.contact.email}`">
+          <Mail :size="18" />
+          {{ DATA.contact.email }}
+        </a>
+        <button @click="copyEmail">
+          <component :is="copied ? Check : Copy" :size="16" />
+          {{ copied ? 'Copied' : 'Copy' }}
+        </button>
+      </div>
       <div class="links">
-        <a v-for="contact in contacts" :key="contact.url" :href="contact.url" target="_blank" class="btn btn-sm btn-outline">
-          {{ contact.name }}
+        <a v-for="contact in contacts" :key="contact.link.url" :href="contact.link.url" target="_blank" class="btn btn-sm btn-outline">
+          <component :is="contact.icon" :size="16" />
+          {{ contact.link.name }}
         </a>
       </div>
       <div class="links">
-        <a href="/cv/Alexei-Cernobai-Game-Developer.pdf" download class="btn btn-sm btn-primary">CV · Games</a>
-        <a href="/cv/Alexei-Cernobai-Full-Stack.pdf" download class="btn btn-sm btn-primary">CV · Full-stack</a>
+        <a href="/cv/Alexei-Cernobai-Game-Developer.pdf" download class="btn btn-sm btn-primary">
+          <Download :size="16" />
+          CV · Games
+        </a>
+        <a href="/cv/Alexei-Cernobai-Full-Stack.pdf" download class="btn btn-sm btn-primary">
+          <Download :size="16" />
+          CV · Full-stack
+        </a>
       </div>
     </div>
   </section>
@@ -358,16 +373,36 @@ h2 {
 }
 
 .email {
-  width: 100%;
+  align-items: center;
   margin-top: 18px;
-  padding: 12px 14px;
+  padding: 6px 6px 6px 14px;
   border: 1px solid rgb(255 255 255 / 0.12);
   border-radius: 12px;
   font-size: 16px;
   color: #fff;
 }
 
-.email:hover {
-  border-color: #67e8f9;
+.email a,
+.email button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.email a:hover {
+  color: #67e8f9;
+}
+
+.email button {
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #a1a1aa;
+}
+
+.email button:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
 }
 </style>
