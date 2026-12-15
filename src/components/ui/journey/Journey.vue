@@ -344,16 +344,16 @@ h2 {
   display: grid;
   gap: 18px;
   margin: 0;
-  padding: 0 0 0 20px;
+  padding: 4px 0 0 24px;
   list-style: none;
 }
 
 .career::before {
   content: '';
   position: absolute;
-  top: 6px;
+  top: 10px;
   bottom: 6px;
-  left: 3px;
+  left: 7px;
   width: 1px;
   background: linear-gradient(#67e8f9, rgb(255 255 255 / 0.12));
 }
@@ -411,6 +411,13 @@ h2 {
 
 .early h3 a {
   color: inherit;
+}
+
+@media (max-width: 760px) {
+  .career li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
 }
 
 .projects {
