@@ -77,20 +77,19 @@ const contacts = [
     <div class="panel">
       <p class="kicker">{{ DATA.section.work.title }}</p>
       <h2>{{ DATA.section.work.headline }}</h2>
-      <div class="stack">
-        <ResumeCard
-          v-for="work in DATA.work"
-          :key="work.company"
-          :logoUrl="work.logoUrl"
-          :altText="work.company"
-          :title="work.company"
-          :subtitle="work.title"
-          :href="work.href"
-          :badges="work.badges"
-          :period="`${work.start} – ${work.end ?? 'Present'}`"
-          :description="work.description"
-        />
-      </div>
+      <ol class="career">
+        <li v-for="work in DATA.work" :key="work.company" :class="{ now: !work.end, early: Number(work.start) < 2016 }">
+          <span class="when">{{ work.start }} – {{ work.end ?? 'now' }}</span>
+          <div>
+            <h3>
+              {{ work.title }} ·
+              <a :href="work.href" target="_blank">{{ work.company }}</a>
+            </h3>
+            <p v-if="Number(work.start) >= 2016" class="what">{{ work.description }}</p>
+            <p v-if="Number(work.start) >= 2016" class="tags">{{ work.badges.join(' · ') }}</p>
+          </div>
+        </li>
+      </ol>
     </div>
   </section>
 
@@ -208,9 +207,78 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
-.stack {
+.career {
+  position: relative;
   display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0 0 0 20px;
+  list-style: none;
+}
+
+.career::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 3px;
+  width: 1px;
+  background: linear-gradient(#67e8f9, rgb(255 255 255 / 0.12));
+}
+
+.career li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 92px 1fr;
   gap: 12px;
+}
+
+.career li::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: -20px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3f3f46;
+}
+
+.career li.now::before {
+  background: #67e8f9;
+  box-shadow: 0 0 0 4px rgb(103 232 249 / 0.2);
+}
+
+.when {
+  font-size: 13px;
+  color: #71717a;
+  font-variant-numeric: tabular-nums;
+}
+
+.career h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.career h3 a {
+  color: #67e8f9;
+}
+
+.what {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #a1a1aa;
+}
+
+.early h3 {
+  font-weight: 500;
+  color: #a1a1aa;
+}
+
+.early h3 a {
+  color: inherit;
 }
 
 .projects {
