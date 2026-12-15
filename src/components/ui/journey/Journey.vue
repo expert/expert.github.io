@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { ref } from "vue";
 import { BriefcaseBusiness, Check, Copy, Download, Gamepad2, Github, Linkedin, Mail } from "lucide-vue-next";
 import { DATA, yearsOf } from '@/data/resume.ts';
 import { emphasize } from "@/lib/utils";
@@ -25,7 +25,6 @@ const aiTools = DATA.skillGroups.find(group => group.title === "AI in the workfl
 const journeyStore = useJourneyStore()
 
 const selected = ref(DATA.projects[0].title)
-const project = computed(() => DATA.projects.find(item => item.title === selected.value)!)
 
 const selectProject = (title: string) => {
   selected.value = title
@@ -111,23 +110,24 @@ const contacts = [
       <p class="kicker">{{ DATA.section.projects.title }}</p>
       <h2>{{ DATA.section.projects.headline }}</h2>
       <div class="projects">
-        <button
-          v-for="item in DATA.projects"
-          :key="item.title"
-          :class="['project', { active: item.title === selected }]"
-          @click="selectProject(item.title)"
-        >
-          <span>{{ item.title }}</span>
-          <span class="years">{{ item.dates }}</span>
-        </button>
-      </div>
-      <div class="project-detail">
-        <p>{{ project.description }}</p>
-        <p class="tags">{{ project.technologies.join(' · ') }}</p>
-        <div class="links">
-          <a v-for="link in project.links" :key="link.href" :href="link.href" target="_blank" class="btn btn-sm btn-outline">
-            {{ link.type }}
-          </a>
+        <div v-for="item in DATA.projects" :key="item.title" :class="['project', { active: item.title === selected }]">
+          <button class="project-head" :aria-expanded="item.title === selected" @click="selectProject(item.title)">
+            <span>{{ item.title }}</span>
+            <span class="years">{{ item.dates }}</span>
+          </button>
+          <div class="project-body">
+            <div>
+              <div class="project-text">
+                <p>{{ item.description }}</p>
+                <p class="tags">{{ item.technologies.join(' · ') }}</p>
+                <div v-if="item.links.length" class="links">
+                  <a v-for="link in item.links" :key="link.href" :href="link.href" target="_blank" class="btn btn-xs btn-outline">
+                    {{ link.type }}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -271,7 +271,7 @@ h2 {
 }
 
 .skill,
-.project,
+.project-head,
 .email {
   display: flex;
   justify-content: space-between;
@@ -381,29 +381,51 @@ h2 {
 }
 
 .project {
-  width: 100%;
-  padding: 9px 12px;
   border-radius: 10px;
-  text-align: left;
-  font-size: 15px;
-  color: #a1a1aa;
-  transition: background 0.2s, color 0.2s;
-}
-
-.project:hover {
-  color: #fff;
+  transition: background 0.3s;
 }
 
 .project.active {
-  background: rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.07);
+}
+
+.project-head {
+  width: 100%;
+  padding: 9px 12px;
+  text-align: left;
+  font-size: 15px;
+  color: #a1a1aa;
+  transition: color 0.2s;
+}
+
+.project-head:hover,
+.project.active .project-head {
   color: #fff;
 }
 
-.project-detail {
-  margin-top: 16px;
-  font-size: 15px;
-  line-height: 1.6;
+.project-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.project.active .project-body {
+  grid-template-rows: 1fr;
+}
+
+.project-body > div {
+  overflow: hidden;
+}
+
+.project-text {
+  padding: 0 12px 14px;
+  font-size: 14px;
+  line-height: 1.55;
   color: #d4d4d8;
+}
+
+.project-text .links {
+  margin-top: 10px;
 }
 
 .tags {
