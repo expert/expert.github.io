@@ -91,6 +91,7 @@ gtm?.trackEvent({
 
 .hero-screen {
   justify-content: center;
+  padding-bottom: 26vh;
 }
 
 .dots {

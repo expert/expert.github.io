@@ -75,7 +75,7 @@ export const DATA = {
   description:
     "I build games and interactive 3D for the web. 15+ years of web development, from websites and CRMs to an AI product, and now my own HTML5 games under CodeFantasy Games.",
   summary:
-    "Game developer and technical artist with a long full-stack past. I take a project from the first idea to a build that runs fast on a phone: gameplay, UI, levels, the Blender pipeline and the release.",
+    "Game developer, technical artist and full-stack engineer. I take a product from the first idea to the release: gameplay and 3D that run fast on a phone, the interface around them, and the back end and cloud behind it.",
   avatarUrl: "/assets/images/photo.jpg",
   skillGroups,
   skills: skillGroups.flatMap(group => group.skills.map(skill => skill.name)),

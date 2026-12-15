@@ -1,14 +1,19 @@
 <template>
   <div class="hero min-h222-screen items-start">
-  <div class="hero-content flex-col lg:flex-row-reverse justify-items-start items-start md:mt-32">
+  <div class="hero-content flex-col lg:flex-row-reverse justify-items-start items-start">
     <div class="flex flex-col items-center">
       <h2 class="text-white w-full text-center">{{ DATA.name }}</h2>
       <h1 class="text-white w-full text-center text-2xl md:text-5xl font-bold">
         I build
-        <Transition name="word" mode="out-in">
-          <span :key="word" class="word">{{ word }}</span>
-        </Transition>
+        <span class="slot" :style="{ width: slotWidth }">
+          <Transition name="word" mode="out-in">
+            <span :key="word" class="word">{{ word }}</span>
+          </Transition>
+        </span>
         for the web
+        <span class="measure" aria-hidden="true">
+          <span v-for="item in WORDS" :key="item" ref="measures">{{ item }}</span>
+        </span>
       </h1>
       <p class="text-white w-full max-w-2xl text-center py-6">{{ DATA.summary }}</p>
       <div class="flex flex-wrap justify-center gap-3">
@@ -22,20 +27,37 @@
 </div>
 </template>
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { DATA } from '@/data/resume.ts'
 
 const WORDS = ['games', 'interactive 3D', 'web products']
 const word = ref(WORDS[0])
+const measures = ref<HTMLElement[]>([])
+const widths = ref<number[]>([])
 let timer: ReturnType<typeof setInterval>
 
+const slotWidth = computed(() => {
+  const width = widths.value[WORDS.indexOf(word.value)]
+  return width ? `${width}px` : 'auto'
+})
+
+const measure = () => {
+  widths.value = measures.value.map(element => element.getBoundingClientRect().width)
+}
+
 onMounted(() => {
+  measure()
+  document.fonts.ready.then(measure)
+  window.addEventListener('resize', measure)
   timer = setInterval(() => {
     word.value = WORDS[(WORDS.indexOf(word.value) + 1) % WORDS.length]
   }, 2600)
 })
 
-onBeforeUnmount(() => clearInterval(timer))
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  window.removeEventListener('resize', measure)
+})
 
 const emit = defineEmits(['startJourney'])
 
@@ -44,6 +66,24 @@ const startJourney = () => {
 }
 </script>
 <style scoped>
+.slot {
+  display: inline-block;
+  white-space: nowrap;
+  text-align: center;
+  transition: width 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.measure {
+  position: absolute;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.measure span {
+  position: absolute;
+}
+
 .word {
   display: inline-block;
   background: linear-gradient(90deg, #a5b4fc, #67e8f9);
