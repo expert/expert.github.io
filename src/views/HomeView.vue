@@ -35,6 +35,11 @@ const SECTIONS = [
   { id: 'contact', label: 'Contact' },
 ]
 
+const WHEEL_STEP = 24
+const LINE = 16
+const SETTLE = 900
+const QUIET = 180
+
 const home = useTemplateRef('home')
 const journeyStore = useJourneyStore()
 const { step } = storeToRefs(journeyStore)
@@ -55,6 +60,56 @@ const observer = new IntersectionObserver(
   { rootMargin: '-50% 0px -50% 0px' }
 )
 
+const sections = () => [...(home.value?.querySelectorAll<HTMLElement>('[data-step]') ?? [])]
+
+const currentIndex = () => {
+  const distances = sections().map(section => Math.abs(section.getBoundingClientRect().top))
+  return distances.indexOf(Math.min(...distances))
+}
+
+const scrollsInside = (target: EventTarget | null, delta: number) => {
+  for (let element = target as HTMLElement | null; element && element !== home.value; element = element.parentElement) {
+    const { overflowY } = getComputedStyle(element)
+    if ((overflowY === 'auto' || overflowY === 'scroll') && element.scrollHeight > element.clientHeight) {
+      return delta > 0
+        ? element.scrollTop + element.clientHeight < element.scrollHeight - 1
+        : element.scrollTop > 0
+    }
+  }
+  return false
+}
+
+let wheel = 0
+let lastWheel = 0
+let lockedUntil = 0
+
+const onWheel = (event: WheelEvent) => {
+  const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * LINE : event.deltaY
+  if (event.ctrlKey || !delta || scrollsInside(event.target, delta)) {
+    return
+  }
+  event.preventDefault()
+  const now = performance.now()
+  if (now < lockedUntil) {
+    lockedUntil = Math.max(lockedUntil, now + QUIET)
+    return
+  }
+  if (now - lastWheel > QUIET) {
+    wheel = 0
+  }
+  lastWheel = now
+  wheel += delta
+  if (Math.abs(wheel) < WHEEL_STEP) {
+    return
+  }
+  const next = sections()[currentIndex() + Math.sign(wheel)]
+  wheel = 0
+  if (next) {
+    next.scrollIntoView({ behavior: 'smooth' })
+    lockedUntil = now + SETTLE
+  }
+}
+
 const onKey = (event: KeyboardEvent) => {
   const section = SECTIONS[Number(event.key)]
   if (section && !(event.target instanceof HTMLInputElement)) {
@@ -65,11 +120,13 @@ const onKey = (event: KeyboardEvent) => {
 onMounted(() => {
   home.value?.querySelectorAll('[data-step]').forEach(section => observer.observe(section))
   window.addEventListener('keydown', onKey)
+  window.addEventListener('wheel', onWheel, { passive: false })
 })
 
 onBeforeUnmount(() => {
   observer.disconnect()
   window.removeEventListener('keydown', onKey)
+  window.removeEventListener('wheel', onWheel)
 })
 
 const gtm: GtmSupport | undefined = useGtm()
