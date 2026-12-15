@@ -35,6 +35,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 	const getSize = windowSize()
 
 	const renderer = new THREE.WebGLRenderer({ antialias: true });
+	renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 	if(getSize) {
 		setTimeout(onWindowResize, 100)
 	}
@@ -50,6 +51,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 		camera.updateProjectionMatrix();
 
 		renderer.setSize(getSize.width(), getSize.height());
+		composer.setPixelRatio(renderer.getPixelRatio());
 		composer.setSize(getSize.width(), getSize.height());
 	}
 

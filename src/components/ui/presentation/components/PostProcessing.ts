@@ -10,9 +10,12 @@ const BLOOM = {
   threshold: 1
 }
 
+const SAMPLES = 4
+
 const createComposer = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
   const size = renderer.getSize(new THREE.Vector2())
-  const composer = new EffectComposer(renderer)
+  const target = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: SAMPLES })
+  const composer = new EffectComposer(renderer, target)
   composer.addPass(new RenderPass(scene, camera))
   composer.addPass(new UnrealBloomPass(size, BLOOM.strength, BLOOM.radius, BLOOM.threshold))
   composer.addPass(new OutputPass())
