@@ -21,7 +21,11 @@ const triggerResize = () => {
   <PresentationScene></PresentationScene>
   <header class="site-header">
     <RouterLink to="/" class="logo" @click="restartScene">
-      <img src="/assets/images/logo.webp" alt="Alexei Cernobai · Games, 3D, Web" width="503" height="120" />
+      <img src="/assets/images/logo-mark.png" alt="" width="107" height="132" />
+      <span class="logo-text">
+        <span class="logo-name">Alexei Cernobai</span>
+        <span class="logo-tag">Games · 3D · Web</span>
+      </span>
     </RouterLink>
     <nav class="menu-links">
       <a href="https://codefantasy.games/" target="_blank">Games</a>
@@ -46,15 +50,53 @@ const triggerResize = () => {
   color: #fff;
 }
 
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .logo img {
-  display: block;
   width: auto;
-  height: 40px;
+  height: 38px;
+}
+
+.logo-text {
+  display: grid;
+  line-height: 1.1;
+}
+
+.logo-name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.logo-tag {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #9fb3c8;
 }
 
 @media (max-width: 760px) {
+  .logo {
+    gap: 8px;
+  }
+
   .logo img {
     height: 32px;
+  }
+
+  .logo-name {
+    font-size: 16px;
+  }
+
+  .logo-tag {
+    font-size: 9px;
+    letter-spacing: 0.24em;
   }
 }
 
