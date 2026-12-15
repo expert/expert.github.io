@@ -1,287 +1,344 @@
+export type Track = "games" | "fullstack"
+
+type Points = Partial<Record<Track | "all", string[]>>
+
+type Skill = {
+  name: string
+  since: number
+  until?: number
+}
+
+const THIS_YEAR = new Date().getFullYear()
+
+export const yearsOf = ({ since, until }: Skill) => Math.max(1, (until ?? THIS_YEAR) - since)
+
+const skillGroups = [
+  {
+    title: "Games & real-time 3D",
+    tracks: ["games", "fullstack"],
+    skills: [
+      { name: "Three.js / WebGL", since: 2020 },
+      { name: "GLSL shaders", since: 2023 },
+      { name: "Babylon.js", since: 2023, until: 2024 },
+      { name: "PixiJS", since: 2025 },
+      { name: "WebXR / A-Frame", since: 2020, until: 2022 },
+      { name: "Rust + Bevy", since: 2025 },
+    ],
+  },
+  {
+    title: "Technical art",
+    tracks: ["games"],
+    skills: [
+      { name: "Blender", since: 2020 },
+      { name: "Photoshop", since: 2010 },
+      { name: "Figma", since: 2018 },
+      { name: "Asset pipelines", since: 2024 },
+    ],
+  },
+  {
+    title: "Code",
+    tracks: ["games", "fullstack"],
+    skills: [
+      { name: "JavaScript", since: 2010 },
+      { name: "TypeScript", since: 2018 },
+      { name: "React / Next.js", since: 2024 },
+      { name: "React Native", since: 2024, until: 2025 },
+      { name: "Vue / Nuxt", since: 2017, until: 2024 },
+      { name: "Node.js", since: 2017 },
+      { name: "HTML / CSS", since: 2010 },
+    ],
+  },
+  {
+    title: "Products & cloud",
+    tracks: ["fullstack"],
+    skills: [
+      { name: "AWS (Cognito, S3, Beanstalk, IAM)", since: 2024, until: 2025 },
+      { name: "Stripe", since: 2024 },
+      { name: "PostgreSQL / MySQL", since: 2016 },
+      { name: "Docker", since: 2018 },
+    ],
+  },
+  {
+    title: "AI in the workflow",
+    tracks: ["games", "fullstack"],
+    skills: [
+      { name: "Claude Code", since: 2025 },
+      { name: "ChatGPT", since: 2023 },
+      { name: "Tripo AI (3D)", since: 2025 },
+    ],
+  },
+] satisfies { title: string; tracks: Track[]; skills: Skill[] }[]
+
 export const DATA = {
-  name: "Cernobai Alexei",
-  initials: "CA",
+  name: "Alexei Cernobai",
+  initials: "AC",
   url: "https://expert.github.io",
-  location: "Chisinau, Moldova",
+  location: "Chișinău, Moldova",
   description:
-    "I'm a Senior Front-End Developer with a focus on creating immersive and interactive web applications. My core expertise lies in Vue.js for modern front-end development and Three.js/Babylon.js for crafting rich 3D experiences and advanced visualizations. I'm driven by a passion for blending cutting-edge technology to create visually engaging and high-performance user interfaces.",
+    "I build games and interactive 3D for the web. 15+ years of web development, from websites and CRMs to an AI product, and now my own HTML5 games under CodeFantasy Games.",
   summary:
-    `I specialize in Vue.js, Three.js, and Babylon.js to develop dynamic user interfaces and immersive 3D web applications. My goal is to deliver high-performance, visually stunning projects that drive engagement and create tangible value for clients.`,
+    "Game developer and technical artist with a long full-stack past. I take a project from the first idea to a build that runs fast on a phone: gameplay, UI, levels, the Blender pipeline and the release.",
   avatarUrl: "/assets/images/photo.jpg",
-  skills: [
-    "Vue.js", "Nuxt.js", "Pinia", "Vuex", "WebGL", "Three.js", "Babylon.js", "Typescript", "SOLID", "OOP", 
-    "CSS", "HTML", "TailwindCSS", "Twitter Bootstrap", "UI/UX", "BEM", "Figma", "Vite", "Webpack", "Node.js", 
-    "Postgres", "Docker", "MySQL", "Git", "Linux", "Nginx", "WordPress", "Agile"
+  skillGroups,
+  skills: skillGroups.flatMap(group => group.skills.map(skill => skill.name)),
+  languages: [
+    { name: "Romanian", level: "native" },
+    { name: "Russian", level: "native" },
+    { name: "English", level: "B1, daily at work" },
+    { name: "Ukrainian", level: "intermediate" },
   ],
+  cv: {
+    games: {
+      title: "Game Developer & Technical Artist",
+      stack: "HTML5 games · Three.js · TypeScript · Blender",
+      summary:
+        "I make HTML5 games and interactive 3D for the web, from the first idea to a build ready for game portals. Under CodeFantasy Games I designed, built and shipped Safari Rally and Final Space on my own: gameplay, UI, levels, the Blender-to-web asset pipeline, phone performance and builds for Poki and CrazyGames. Before games I spent 15 years in front-end and full-stack work, including WebXR experiences and an AI product. AI tools are part of my daily production, from code to assets.",
+      projects: ["Safari Rally", "Final Space", "Creative Factory", "Melsonic"],
+    },
+    fullstack: {
+      title: "Senior Full-Stack Developer",
+      stack: "React / Next.js · TypeScript · Node.js · AWS",
+      summary:
+        "Full-stack developer with 15 years of building web products: marketplace themes, portals, a CRM, the front end of an AI analytics product with payments and AWS, and React Native apps. React and Next.js today, Vue and Nuxt before that. My edge is interactive 3D: Three.js and WebGL, which I also use to make my own browser games.",
+      projects: ["WholeSum", "Melsonic", "TravelBusinessClass CRM", "Ferienchecker.at"],
+    },
+  },
   contact: {
     email: "alexei.cernobai@gmail.com",
-    tel: "+(373) 79226130",
+    tel: "+373 79 226 130",
     social: {
       email: {
-        name: "Send Email",
+        name: "Email",
         url: "mailto:alexei.cernobai@gmail.com",
-        // icon: Icons.email,
-
-        navbar: false,
-      },
-      Portfolio: {
-        name: "Portfolio",
-        url: "https://expert.github.io/",
-        // icon: Icons.github,
-        navbar: true,
-      },
-      GitHub: {
-        name: "GitHub",
-        url: "https://github.com/expert/",
-        // icon: Icons.github,
-        navbar: true,
       },
       LinkedIn: {
         name: "LinkedIn",
         url: "https://www.linkedin.com/in/alexei-cernobai/",
-
-        navbar: true,
       },
-      upwork: {
-        name: "Upwork",
-        url: "https://www.upwork.com/freelancers/~01e0744dacdd205429",
-      }
+      Games: {
+        name: "CodeFantasy Games",
+        url: "https://codefantasy.games/",
+      },
+      GitHub: {
+        name: "GitHub",
+        url: "https://github.com/expert",
+      },
+      Portfolio: {
+        name: "Portfolio",
+        url: "https://expert.github.io/",
+      },
     },
   },
   section: {
     about: {
       title: "About",
-      headline: "Hi, I'm Cernobai Alexei",
+      headline: "Hi, I'm Alexei Cernobai",
       shortTitle: "About",
       content: [
         {
-          title: "Programming",
-          description:  "Experienced in JavaScript, particularly TypeScript and ECMAScript. Highly proficient with Vue.js, Nuxt.js, Three.js, Babylon.js, and Node.js. Additionally, skilled in converting Figma designs into responsive web pages. I have hands-on experience with React.js, Koa.js, PHP, and databases like MySQL and MongoDB."
-        },             
-        {
-          title: "Self-development",
-          description: "I stay up-to-date with the rapid development of technology and incorporate new tools into my projects. Even if certain technologies aren't part of my current stack, I am always open to learning and applying them, such as React.js or other modern tools."
-      
+          title: "What I do",
+          description:
+            "I build games and interactive 3D for the web and take them all the way to release: gameplay, UI, levels, assets from Blender, performance on phones and the builds for game portals.",
         },
         {
-          title: "Communication",
-          description: "I thrive in team settings, organizing workflow with Agile methodologies. Fluent in Russian and Romanian, with intermediate proficiency in English (writing and reading) and Ukrainian."
-        
+          title: "How I work",
+          description:
+            "AI is part of my production. I plan the work, hand the code to AI agents with clear specs and checks, then review, tune and play-test what comes back. For my games I built a dev panel that lets me tune every value while the game runs.",
         },
         {
-          title: "Best practices",
-          description: "I adhere to high standards in my work, ensuring it aligns with company requirements. I apply OOP principles and follow SOLID guidelines. I also use code style checkers to maintain high-quality code."
-        },
-        {
-          title: "Experience",
-          description:  "With over 10 years of experience as a Frontend and Fullstack developer, I've built hundreds of websites and projects ranging from simple to highly complex. Additionally, I've developed software products used by over 5,000 users worldwide."
+          title: "Before games",
+          description:
+            "15 years of web work: websites and themes used by thousands of customers, a CRM, an events portal with payments, WebXR experiences and the front end of an AI product on AWS.",
         },
       ],
     },
     education: {
       title: "Education",
-      headline: "Math and Programming Degree",
-      shortTitle: "Education"
+      headline: "IT Engineer degree",
+      shortTitle: "Education",
     },
     work: {
-      title: "Work Experience",
-      headline: "10+ Years of Frontend and Fullstack Development",
-      shortTitle: "Experience"
+      title: "Experience",
+      headline: "15+ years of web, 3D and games",
+      shortTitle: "Experience",
     },
     projects: {
-      title: "My Projects",
-      headline: "Check out My Latest Work",
-      shortTitle: "Projects"
+      title: "Projects",
+      headline: "Games and products I built",
+      shortTitle: "Projects",
     },
     contact: {
       title: "Contact",
-      headline: "Get in Touch",
-      shortTitle: "Contact"
-    }
+      headline: "Get in touch",
+      shortTitle: "Contact",
+    },
   },
 
   work: [
     {
-      company: "Creative Developer",
-      badges: ["Three.js, Babylon.js, Blender"].flatMap(v => v.split(',')),
-      href: "https://papaya-daffodil-3351d0.netlify.app/",
+      company: "CodeFantasy Games",
+      href: "https://codefantasy.games/",
+      badges: ["TypeScript", "Three.js", "Blender", "PixiJS"],
       location: "Remote",
-      title: "Babylon.js | Three.js | WebGL Developer",
-      logoUrl: "",
+      title: "Founder & Game Developer",
+      logoUrl: "/assets/images/codefantasy.svg",
       start: "2023",
-      end: "2024",
+      end: null,
       description:
-        "Working on a game project using Babylon.js and Three.js. Built a custom OOP framework and integrated the Havok physics engine for realistic physics simulations. Also implemented rigging for 3D models exported from Blender."
-      },
+        "My own label of HTML5 games for phone and desktop. I make every game end to end, from the idea to builds for Poki and CrazyGames.",
+      points: {
+        all: [
+          "Safari Rally: rally racing across a safari island with a co-driver, missions between races, a garage and car upgrades.",
+          "Final Space: a first-person shooter on a zombie space base with gun customisation and a boss on every level.",
+        ],
+        games: [
+          "Built a Blender-to-web asset pipeline: a shared props library, generated levels, automatic level checks, meshopt and WebP compression for small first loads.",
+          "Built a shared dev panel for my games: live tuning of every value, a test bot and playtest reports.",
+          "Run AI coding agents in production: I write the spec, set the checks, then review and play-test the result.",
+        ],
+        fullstack: [
+          "Shipped games with analytics and portal SDKs, tested on phones first.",
+        ],
+      } as Points,
+    },
+    {
+      company: "7code",
+      href: "https://7code.ro/",
+      badges: ["React", "Next.js", "TypeScript", "AWS", "Stripe"],
+      location: "Remote",
+      title: "React Developer",
+      logoUrl: "",
+      start: "2024",
+      end: "2025",
+      description:
+        "React and Next.js products for international clients: the front end of WholeSum, an AI product that analyses open-ended survey answers, and Melsonic, a music practice app.",
+      points: {
+        all: [
+          "WholeSum: built the front end of an AI product that finds themes, sentiment and confidence scores in open-ended survey answers.",
+        ],
+        fullstack: [
+          "Upload and validation of Excel and CSV files, analysis views and a dashboard with charts.",
+          "Stripe subscriptions and checkout, sign-in with AWS Cognito, file uploads to S3, deploys to Elastic Beanstalk, IAM roles; parts of the FastAPI API and its migrations.",
+          "Melsonic: a music practice web app with recording, a synced metronome and sheet music.",
+          "Worked on React Native apps alongside the web products.",
+        ],
+        games: [
+          "Melsonic: recording, a metronome synced to the sheet music and audio timing in the browser.",
+        ],
+      } as Points,
+    },
     {
       company: "TravelBusinessClass",
       href: "https://travelbusinessclass.com/",
-      badges: ["Vue3, Nuxt3, Typescript, Tailwind CSS"].flatMap(v => v.split(',')),
-      location: "Chisinau, MD",
-      title: "Vue.js | Senior Frontend Developer",
+      badges: ["Vue 3", "Nuxt 3", "TypeScript", "Tailwind CSS"],
+      location: "Chișinău",
+      title: "Senior Front-end Developer",
       logoUrl: "/assets/images/tbc.jpg",
       start: "2022",
       end: "2023",
       description:
-        "Developed a CRM system designed to streamline the management of leads and agents, providing efficient and scalable solutions."
-      },
+        "Built a back-office CRM for leads and travel agents, with live updates over WebSocket.",
+      points: {
+        all: ["Built a back-office CRM for leads and travel agents with Vue 3, Nuxt 3 and live updates over WebSocket."],
+      } as Points,
+    },
     {
-      company: "Bullyentertainment",
+      company: "Bully Entertainment",
       href: "https://bullyentertainment.com/",
-      badges: ["WebXR, THREE.js, Aframe.io, WebXR , Blender"].flatMap(v => v.split(',')),
-      location: "Chisinau, MD",
+      badges: ["Three.js", "WebXR", "A-Frame", "Blender"],
+      location: "Chișinău",
       title: "Three.js Creative Developer",
       logoUrl: "/assets/images/bully-logo.svg",
       start: "2020",
       end: "2022",
       description:
-        "Focused on front-end development, creating applications with Three.js and WebXR technologies for immersive experiences."
-      },
+        "WebXR and Three.js experiences for browsers and phones, among them Creative Factory.",
+      points: {
+        all: ["Built WebXR and Three.js experiences for browsers and phones, among them Creative Factory (8th Wall, A-Frame)."],
+        games: ["Prepared and optimised 3D models in Blender for real-time use on the web."],
+      } as Points,
+    },
     {
       company: "Codefactory47",
       href: "https://themeforest.net/user/codefactory47",
-      badges: ["Team Leadership", "Agile Project Management"],
-      location: "Chisinau, MD",
+      badges: ["UI/UX", "WordPress", "Themes"],
+      location: "Chișinău",
       title: "Co-Founder",
       logoUrl: "/assets/images/codefactory47-logo.jpg",
       start: "2016",
       end: "2020",
       description:
-        "As a co-founder and author on the Themeforest Marketplace, I created highly customizable and contemporary themes. My role focused on design, development, and thorough testing of UX/UI components."
-      },
+        "Premium website themes sold on ThemeForest, among them Realtyspace: design, front end and customer support.",
+      points: {
+        all: ["Designed and built premium website themes sold on ThemeForest, among them Realtyspace, used by 5,000+ customers."],
+      } as Points,
+    },
     {
       company: "Est Computers",
       href: "https://estcomputer.com/",
-      badges: ["Ext.js, Java, Spring Framework"].flatMap(v => v.split(',')),
-      location: "Chisinau, Md",
-      title: "Ext.js Javascript Developer",
+      badges: ["Ext.js", "Java"],
+      location: "Chișinău",
+      title: "Ext.js Developer",
       logoUrl: "/assets/images/estcomputers.png",
       start: "2015",
       end: "2016",
-      description:
-        "Developed UI components for a medical service application using Ext.js, working closely with international teams to ensure seamless integration."
-     },
+      description: "UI for a medical services application with an international team.",
+      points: {
+        all: ["UI for a medical services application with an international team."],
+      } as Points,
+    },
     {
-      company: "Think Software (Hugsandi Menn)",
+      company: "Think Software",
       href: "https://thinksoftware.co.uk/",
-      badges: [],
-      location: "Chisinau/Iceland",
-      title: "Jr. Frontend Developer",
+      badges: ["HTML", "CSS", "JavaScript"],
+      location: "Chișinău / Iceland",
+      title: "Front-end Developer",
       logoUrl: "/assets/images/think-software-logo-black.svg",
       start: "2010",
       end: "2015",
-      description:
-        "Specialized in CSS/HTML/JS development for Real Estate websites. Converted PSD designs into HTML, integrated them with backend CMS like MODX and WordPress, and worked with frameworks like Kohana and Symfony."
-      }
+      description: "Real-estate websites: designs from Photoshop to HTML, MODX and WordPress.",
+      points: {
+        all: ["Real-estate websites: designs from Photoshop to HTML, MODX and WordPress."],
+      } as Points,
+    },
   ],
   education: [
     {
       school: "Academy of Economic Studies of Moldova",
       href: "https://ase.md/",
-      degree: "IT Engineer and Specialist in Economic Cybernetics, Statistics, and Informatics",
+      degree: "IT Engineer · Economic Cybernetics, Statistics and Informatics",
       logoUrl: "/assets/images/logo-asem.png",
       start: "2007",
       end: "2011",
     },
-    {
-      school: "School S. Maximovca, Anenii Noi (MD)",
-      degree: "Grades 1 - 11",
-      logoUrl: "",
-      start: "1996",
-      end: "2007",
-      href: ""
-    }
   ],
   projects: [
     {
-      title: "Tank Firefight 3D",
-      href: "https://papaya-daffodil-3351d0.netlify.app/",
-      dates: "2023 - 2024",
+      title: "Safari Rally",
+      href: "https://codefantasy.games/play/safari/",
+      dates: "2026",
       active: true,
       description:
-        "Developed an immersive 3D game using Babylon.js, incorporating a custom OOP framework and the Havok physics engine for realistic simulations. Implemented advanced AI behavior for bots and pathfinding algorithms to enhance gameplay dynamics.",
-      technologies: [
-        "Babylon.js",
-        "Havok",
-        "AI",
-        "Pathfinding",
-        "OOP",
-        "SOLID",
-        "Functional Programming",
-        "Design Patterns"
-      ],
-      links: [
-        {
-          type: "Play Game",
-          href: "https://papaya-daffodil-3351d0.netlify.app/",
-          // icon: <Icons.globe className="size-3" />,
-        },
-        {
-          type: "Video Demo",
-          href: "https://www.youtube.com/watch?v=nplhJVc8nC4",
-          // icon: <Icons.globe className="size-3" />,
-        },
-      ],
+        "Rally racing across a safari island against rival crews, with a co-driver who calls every bend. Missions between races, prize money, a garage and car upgrades. Made alone, from the idea to the portal build.",
+      technologies: ["TypeScript", "Three.js", "Blender", "Poki", "CrazyGames"],
+      links: [{ type: "Play", href: "https://codefantasy.games/play/safari/" }],
       image: "",
-      video:
-        "/assets/videos/Tank Firefight 3D Online Game.mp4",
+      video: "/assets/videos/safari-rally.mp4",
     },
     {
-      title: "Wealty.co",
-      href: "https://wealty.co/",
-      dates: "September 2019",
+      title: "Final Space",
+      href: "https://poki.com/en/g/final-space",
+      dates: "2026",
       active: true,
       description:
-        "Designed and implemented a visually stunning theme with various component variations. Integrated multiple APIs and developed a custom user dashboard, ensuring a seamless user experience.",
-      technologies: [
-        "Vue.js",
-        "WordPress",
-        "Theme Development",
-        "Themeforest",
-        "TailwindCSS",
-        "UI/UX",
-        "Responsive Design"
-      ],
+        "A goofy first-person shooter on a space base full of zombies. Clear it room by room, collect sci-fi guns, customise them at the gun bench and beat a boss on every level.",
+      technologies: ["TypeScript", "Three.js", "Blender", "Poki"],
       links: [
-        {
-          type: "Website",
-          href: "https://wealty.co/",
-          // icon: <Icons.globe className="size-3" />,
-        },
+        { type: "Play on Poki", href: "https://poki.com/en/g/final-space" },
+        { type: "Play", href: "https://codefantasy.games/play/final-space/" },
       ],
       image: "",
-      video: "/assets/videos/wealty.mp4",
-    },
-    {
-      title: "Personal Portfolio",
-      href: "https://expert.github.io/",
-      dates: "September 2024",
-      active: true,
-      description:
-        "Created a personal portfolio featuring cutting-edge design and 3D visualizations, showcasing skills in Three.js, WebGL, and advanced front-end technologies.",
-      technologies: [
-        "Three.js",
-        "WebGL",
-        "Vue.js",
-        "Typescript",
-        "TailwindCSS",
-        "Shadcn UI",
-        "Magic UI",
-      ],
-      links: [
-        {
-          type: "Website",
-          href: "https://expert.github.io/",
-          // icon: <Icons.globe className="size-3" />,
-        },
-        {
-          type: "Source",
-          href: "https://github.com/expert/expert.github.io",
-          // icon: <Icons.github className="size-3" />,
-        },
-      ],
-      image: "",
-      video: "/assets/videos/portfolio.mp4",
+      video: "/assets/videos/final-space.mp4",
     },
     {
       title: "Creative Factory",
@@ -289,111 +346,71 @@ export const DATA = {
       dates: "2022",
       active: true,
       description:
-        "Developed a WebXR application providing immersive 3D world experiences. The app was also shipped as an Web app, offering a stunning user experience.",
-     technologies: [
-        "Three.js",
-        "Aframe.io",
-        "WebXR",
-        "Blender"
-      ],
-      links: [
-        {
-          type: "Website",
-          href: "https://bullyentertainment.8thwall.app/creativefactory/",
-          // icon: <Icons.globe className="size-3" />,
-        },
-      ],
+        "A WebXR world for Bully Entertainment that runs in the browser and on phones.",
+      technologies: ["Three.js", "A-Frame", "WebXR", "Blender"],
+      links: [{ type: "Website", href: "https://bullyentertainment.8thwall.app/creativefactory/" }],
       image: "",
       video: "/assets/videos/creative.mp4",
     },
     {
-      title: "Emerging Markets",
-      href: "https://www.youtube.com/watch?v=cJoFPKdfNKQ",
-      dates: "2020",
+      title: "WholeSum",
+      href: "https://wholesum.tech/",
+      dates: "2025",
       active: true,
       description:
-        "Developed an iOS app showcasing interactive web content with real-time dynamic visualizations using Three.js and Vue.js.",
-      technologies: [
-        "Three.js",
-        "Vue.js",
-        "Typescript",
-        "WKWebView"
-      ],
-      links: [
-        {
-          type: "Demo",
-          href: "https://www.youtube.com/watch?v=cJoFPKdfNKQ",
-          // icon: <Icons.globe className="size-3" />,
-        },
-      ],
+        "An AI product that analyses open-ended survey answers. I built its front end: file upload, analysis views, a dashboard, Stripe subscriptions and sign-in on AWS.",
+      technologies: ["Next.js", "React", "TypeScript", "AWS", "Stripe"],
+      links: [{ type: "Website", href: "https://wholesum.tech/" }],
       image: "",
-      video:
-        "/assets/videos/EMarkets video.mp4",
+      video: "",
     },
     {
-      title: "Travellbusinessclass.com",
-      href: "https://travelbusinessclass.com/",
-      dates: "September 2023",
+      title: "Melsonic",
+      href: "https://melsonic.com/",
+      dates: "2025",
       active: true,
       description:
-        "Engineered a BackOffice CRM system for managing leads and agents, integrating real-time communication features using WebSocket and providing a seamless user experience.",
-      technologies: [
-        "Vue3",
-        "Nuxt3",
-        "Websocket",
-        "Typescript",
-        "TailwindCSS"
-      ],
-      links: [
-        {
-          type: "Website",
-          href: "https://travelbusinessclass.com/",
-          // icon: <Icons.globe className="size-3" />,
-        },
-      ],
+        "A music practice web app: record yourself, play along with a metronome synced to the sheet music.",
+      technologies: ["Next.js", "React", "TypeScript", "Web Audio"],
+      links: [{ type: "Website", href: "https://melsonic.com/" }],
+      image: "",
+      video: "",
+    },
+    {
+      title: "TravelBusinessClass CRM",
+      href: "https://travelbusinessclass.com/",
+      dates: "2023",
+      active: true,
+      description:
+        "A back-office CRM for leads and travel agents with live updates over WebSocket.",
+      technologies: ["Vue 3", "Nuxt 3", "TypeScript", "WebSocket", "Tailwind CSS"],
+      links: [{ type: "Website", href: "https://travelbusinessclass.com/" }],
       image: "",
       video: "/assets/videos/Travelbusinessclass.mp4",
     },
     {
-      title: "Ferienchecker.at - Events Portal",
+      title: "Ferienchecker.at",
       href: "https://ferienchecker.at/",
-      dates: "2022",
+      dates: "2018",
       active: true,
       description:
-        "Led the full-stack development of a feature-rich membership site using Nuxt.js and Koa.js. Integrated PayPal and SMS payments, email notifications, and dynamic PDF invoice generation for users.",
-    technologies: [
-        "TypeScript, ECMA2017, Nuxt.js, Vue.js, Vue Routers, Eslint, Prettier, Element.ui, SSR, Nodejs, Koa.js, TypeORM, Mysql, Paypal API, CRON, PDF builder, Emails, SMS payment, Facebook Auth, JSON Web Token, REST APIs, E2E testing, PM2, NGINX"
-      ].flatMap(v => v.split(',')),
-      links: [
-        {
-          type: "Website",
-          href: "https://ferienchecker.at/",
-          // icon: <Icons.globe className="size-3" />,
-        },
-      ],
+        "An events portal with memberships, built full-stack: PayPal and SMS payments, email notifications and PDF invoices.",
+      technologies: ["Nuxt", "Vue", "Node.js", "Koa", "MySQL", "PayPal"],
+      links: [{ type: "Website", href: "https://ferienchecker.at/" }],
       image: "",
       video: "/assets/videos/ferienchecker.mp4",
     },
     {
-      title: "Realtyspace - Real estate WordPress Theme",
+      title: "Realtyspace",
       href: "https://realtyspace.codefactory47.com/",
       dates: "2017",
       active: true,
       description:
-        "Contributed to the development of a top-rated real estate WordPress theme, focusing on creating customizable front-end interfaces and seamless WordPress integration.",
-    technologies: [
-        "BEM, Sass, Gulp, Twitter Bootstrap, Responsive Web Design, PixelPerfect, Google API\'s, Smarty, Trellis, Ansible, VagrantUp, Theme Development, PSD to Wordpress"
-      ].flatMap(v => v.split(',')),
-      links: [
-        {
-          type: "Demo",
-          href: "https://realtyspace.codefactory47.com/",
-          // icon: <Icons.globe className="size-3" />,
-        },
-      ],
+        "A top-rated real-estate theme on ThemeForest: customisable front end and WordPress integration.",
+      technologies: ["WordPress", "Sass", "Bootstrap", "Theme development"],
+      links: [{ type: "Demo", href: "https://realtyspace.codefactory47.com/" }],
       image: "",
-      video:
-        "/assets/videos/realtyspace.mp4",
+      video: "/assets/videos/realtyspace.mp4",
     },
-  ]
-} as const;
+  ],
+}
