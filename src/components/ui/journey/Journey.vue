@@ -18,12 +18,18 @@ import {
   StepperTrigger,
 } from "@/components/ui/stepper";
 
-import { Badge } from "@/components/ui/badge";
-import { DATA } from '@/data/resume.ts';
+import { DATA, yearsOf } from '@/data/resume.ts';
 import ResumeCard from "@/components/ui/resume/ResumeCard.vue";
 import ProjectCard from "@/components/ui/project/ProjectCard.vue";
 import { useJourneyStore } from "@/stores/journey"
 import { storeToRefs } from "pinia";
+
+const TOP_SKILLS = ["Three.js / WebGL", "TypeScript", "Blender", "React / Next.js", "Vue / Nuxt", "Node.js", "GLSL shaders", "Claude Code"]
+
+const topSkills = DATA.skillGroups
+  .flatMap(group => group.skills)
+  .filter(skill => TOP_SKILLS.includes(skill.name))
+  .map(skill => ({ name: skill.name, years: yearsOf(skill) }))
 
 const currentStep = ref(0)
 const stepper = computed(() => Object.keys(DATA.section).map((key) => DATA.section[key as keyof typeof DATA.section].shortTitle))
@@ -58,10 +64,11 @@ watch(step, (v) => {
               <p class="text-sm mt-0.5">{{  content.description }}</p>
           </div>
         </CardContent>
-        <CardFooter class="flex-wrap gap-2">
-          Skills:
-
-          <Badge class="gap-2" v-for="skill of DATA.skills">{{ skill }}</Badge>
+        <CardFooter class="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
+          <div v-for="skill in topSkills" :key="skill.name" class="flex justify-between gap-2">
+            <span>{{ skill.name }}</span>
+            <span class="text-muted-foreground tabular-nums">{{ skill.years }} y</span>
+          </div>
         </CardFooter>
       </Card>
       <Card v-if="currentStep == 1" class="h-auto animate-border bg-black">
@@ -148,21 +155,24 @@ watch(step, (v) => {
           <CardDescription class="card-title">{{ DATA.section.contact.headline }}</CardDescription>
         </CardHeader>
         <CardContent>
-          <p class="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-              <!-- Here are my contacts:  -->
-              <dl v-for="contact of DATA.contact.social">
-                <dt>{{ contact.name }}:</dt>
-                <dd> 
-                  <a :href="contact.url" class="underline text-primary"  target="_blank">{{ contact.url.replace('mailto:', '') }}</a> 
-                </dd>
-              </dl>
-            </p>
+          <div class="flex flex-wrap gap-2">
+            <a
+              v-for="contact of DATA.contact.social"
+              :key="contact.url"
+              :href="contact.url"
+              target="_blank"
+              class="btn btn-sm btn-outline text-white"
+            >
+              {{ contact.name }}
+            </a>
+            <RouterLink to="/resume" class="btn btn-sm btn-primary">Resume</RouterLink>
+          </div>
+          <p class="mt-4 text-sm text-muted-foreground">{{ DATA.contact.email }}</p>
         </CardContent>
       </Card>
     </div>
 
     <Stepper v-model="currentStep" class="bg-white dark:bg-black p-2 rounded-md mt-2">
-      <div class="mt-4">Click on the steps: </div>
       <StepperItem v-for="(title, index) of stepper" :step="index">
         <StepperTrigger>
           <StepperIndicator>{{ index + 1 }}</StepperIndicator>
