@@ -2,11 +2,7 @@ import * as THREE from 'three';
 // import Stats from 'three/addons/libs/stats.module.js';
 // import { GUI } from 'three/addons/libs/lil-gui.module.min.js';
 import { Ref } from 'vue';
-import { catmullCurveFromPath  } from '@/lib/utils';
-import Data from './data/scene.json'
-import { useMouse } from '@vueuse/core';
-import { initializeTube, animateTube } from './components/BrainTube';
-import { initializeParticle, animateParticle } from './components/BrainParticles';
+import { initializeGlobe, animateGlobe } from './components/Globe';
 import { initializeCity, animateCity } from './components/City';
 import { initializeNight, animateNight } from './components/Night';
 import { createComposer } from './components/PostProcessing';
@@ -82,27 +78,9 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 		}
 	)
 	
-	const { x, y } = useMouse()
-	const width = window.innerWidth;
-	const height = window.innerHeight;
-
-	const brainCurves = catmullCurveFromPath(Data.economics[0].paths)
-
-	const componentTubes = registerComponent(
-		() => initializeTube(scene, brainCurves),
-		(tubes, time) => {
-			const mouseX = (x.value / width) * 2 - 1
-			const mouseY = -(y.value / height) * 2 + 1
-			const mouse = new THREE.Vector3(mouseX, mouseY, 0)
-
-			animateTube(tubes, time, mouse)
-	})
-
-	const componentParticles = registerComponent(
-		() => initializeParticle(scene, brainCurves),
-		(particles, time) => {
-			animateParticle(particles)
-		}
+	const componentGlobe = registerComponent(
+		() => initializeGlobe(scene),
+		(globe, time) => animateGlobe(globe, time)
 	)
 
 	const componentCity = registerComponent(
@@ -129,8 +107,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 	function animate(time: number) {
 		componentNight(time)
 		cameraComponent(time)
-		componentTubes(time)
-		componentParticles(time)
+		componentGlobe(time)
 		// componentCity(time)
 
 	}

@@ -84,11 +84,9 @@ const cameraInfo = (data: CameraStep[]): Option<CameraInfo> => {
 // }
 
 const createCameraPerspective = function(): THREE.PerspectiveCamera {
-  const camera = new THREE.PerspectiveCamera( 2, window.innerWidth / window.innerHeight, 0.1, 2000 );
-
-  camera.position.z = 15;
-	camera.position.y = 210
-	// camera.lookAt(new THREE.Vector3(100, 210, 2000))
+  const { position } = CameraData[0]
+  const camera = new THREE.PerspectiveCamera( JOURNEY_FOV, window.innerWidth / window.innerHeight, 0.1, 3000 );
+  camera.position.set(position.x, position.y, position.z)
 
   return camera
 }
@@ -118,7 +116,8 @@ const initializeCamera = (
 	
   const camera = createCameraPerspective()
 	const controls = new OrbitControls( camera, renderer.domElement );
-  controls.target.set(0, 210.1, 0)
+  const { lookAt } = CameraData[0]
+  controls.target.set(lookAt.x, lookAt.y, lookAt.z)
   controls.update()
   const cameraSteps = cameraInfo(CameraData)
 
