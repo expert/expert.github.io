@@ -89,9 +89,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 
 	const componentCity = registerComponent(
 		() => initializeCity(world),
-		(city, time) => {
-			animateCity(time)
-		}
+		(_, time) => animateCity(time)
 	)
 
 	const componentHome = registerComponent(
@@ -106,7 +104,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 		cameraComponent(time)
 		componentGlobe(time)
 		componentHome(time)
-		// componentCity(time)
+		componentCity(time)
 
 	}
 	renderer.setAnimationLoop( animate );

@@ -266,4 +266,4 @@ const lightUpCity = (city: THREE.Object3D, scene: THREE.Object3D) => {
   scene.add(LampPools(lampPositions))
 }
 
-export { lightUpCity }
+export { lightUpCity, readPixels, matches, lampPoolTexture, type Rgb }
