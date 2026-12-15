@@ -397,6 +397,15 @@ h3 {
   .columns {
     grid-template-columns: 1fr;
   }
+
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .job-head {
+    flex-wrap: wrap;
+  }
 }
 
 @media print {
