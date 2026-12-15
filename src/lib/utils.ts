@@ -62,3 +62,5 @@ export function replaceAtIndex(
 	return str.slice(0, index) + replacement + str.slice(index + length);
 }
 
+
+export const emphasize = (text: string) => text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')

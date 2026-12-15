@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/stepper";
 
 import { DATA, yearsOf } from '@/data/resume.ts';
+import { emphasize } from "@/lib/utils";
 import ResumeCard from "@/components/ui/resume/ResumeCard.vue";
 import ProjectCard from "@/components/ui/project/ProjectCard.vue";
 import { useJourneyStore } from "@/stores/journey"
@@ -54,15 +55,8 @@ watch(step, (v) => {
           <CardTitle>{{ DATA.section.about.title }}</CardTitle>
           <CardDescription class="card-title">{{ DATA.section.about.headline }}</CardDescription>
         </CardHeader>
-        <CardContent class="overflow-y-auto max-h-72">
-          {{ DATA.summary }}
-          <div 
-              v-for="content in DATA.section.about.content"
-              class="prose max-w-full text-pretty font-sans text-sm text-muted-foreground dark:prose-invert"
-              >
-              <h2 class="text-md text-white font-bold mt-4">{{ content.title  }}</h2>
-              <p class="text-sm mt-0.5">{{  content.description }}</p>
-          </div>
+        <CardContent class="about overflow-y-auto max-h-80 space-y-3 text-sm text-muted-foreground">
+          <p v-for="paragraph in DATA.section.about.paragraphs" :key="paragraph" v-html="emphasize(paragraph)" />
         </CardContent>
         <CardFooter class="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
           <div v-for="skill in topSkills" :key="skill.name" class="flex justify-between gap-2">
@@ -186,3 +180,10 @@ watch(step, (v) => {
 
   </div>
 </template>
+
+<style scoped>
+.about :deep(strong) {
+  color: #fff;
+  font-weight: 600;
+}
+</style>

@@ -15,7 +15,6 @@ export const yearsOf = ({ since, until }: Skill) => Math.max(1, (until ?? THIS_Y
 const skillGroups = [
   {
     title: "Games & real-time 3D",
-    tracks: ["games", "fullstack"],
     skills: [
       { name: "Three.js / WebGL", since: 2020 },
       { name: "GLSL shaders", since: 2023 },
@@ -27,7 +26,6 @@ const skillGroups = [
   },
   {
     title: "Technical art",
-    tracks: ["games"],
     skills: [
       { name: "Blender", since: 2020 },
       { name: "Photoshop", since: 2010 },
@@ -37,7 +35,6 @@ const skillGroups = [
   },
   {
     title: "Code",
-    tracks: ["games", "fullstack"],
     skills: [
       { name: "JavaScript", since: 2010 },
       { name: "TypeScript", since: 2018 },
@@ -49,9 +46,11 @@ const skillGroups = [
     ],
   },
   {
-    title: "Products & cloud",
-    tracks: ["fullstack"],
+    title: "Back end & cloud",
     skills: [
+      { name: "Python / FastAPI", since: 2025 },
+      { name: "Microservices", since: 2024 },
+      { name: "REST APIs", since: 2016 },
       { name: "AWS (Cognito, S3, Beanstalk, IAM)", since: 2024, until: 2025 },
       { name: "Stripe", since: 2024 },
       { name: "PostgreSQL / MySQL", since: 2016 },
@@ -60,14 +59,13 @@ const skillGroups = [
   },
   {
     title: "AI in the workflow",
-    tracks: ["games", "fullstack"],
     skills: [
       { name: "Claude Code", since: 2025 },
       { name: "ChatGPT", since: 2023 },
       { name: "Tripo AI (3D)", since: 2025 },
     ],
   },
-] satisfies { title: string; tracks: Track[]; skills: Skill[] }[]
+] satisfies { title: string; skills: Skill[] }[]
 
 export const DATA = {
   name: "Alexei Cernobai",
@@ -93,14 +91,16 @@ export const DATA = {
       stack: "HTML5 games · Three.js · TypeScript · Blender",
       summary:
         "I make HTML5 games and interactive 3D for the web, from the first idea to a build ready for game portals. Under CodeFantasy Games I designed, built and shipped Safari Rally and Final Space on my own: gameplay, UI, levels, the Blender-to-web asset pipeline, phone performance and builds for Poki and CrazyGames. Before games I spent 15 years in front-end and full-stack work, including WebXR experiences and an AI product. AI tools are part of my daily production, from code to assets.",
-      projects: ["Safari Rally", "Final Space", "Creative Factory", "Melsonic"],
+      projects: ["Safari Rally", "Final Space", "Creative Factory", "Emerging Markets"],
+      skills: ["Games & real-time 3D", "Technical art", "Code", "AI in the workflow"],
     },
     fullstack: {
       title: "Senior Full-Stack Developer",
       stack: "React / Next.js · TypeScript · Node.js · AWS",
       summary:
         "Full-stack developer with 15 years of building web products: marketplace themes, portals, a CRM, the front end of an AI analytics product with payments and AWS, and React Native apps. React and Next.js today, Vue and Nuxt before that. My edge is interactive 3D: Three.js and WebGL, which I also use to make my own browser games.",
-      projects: ["WholeSum", "Melsonic", "TravelBusinessClass CRM", "Ferienchecker.at"],
+      projects: ["WholeSum", "Melsonic", "TravelBusinessClass CRM", "Ferienchecker.at", "Wealty"],
+      skills: ["Code", "Back end & cloud", "Games & real-time 3D", "AI in the workflow"],
     },
   },
   contact: {
@@ -134,22 +134,10 @@ export const DATA = {
       title: "About",
       headline: "Hi, I'm Alexei Cernobai",
       shortTitle: "About",
-      content: [
-        {
-          title: "What I do",
-          description:
-            "I build games and interactive 3D for the web and take them all the way to release: gameplay, UI, levels, assets from Blender, performance on phones and the builds for game portals.",
-        },
-        {
-          title: "How I work",
-          description:
-            "AI is part of my production. I plan the work, hand the code to AI agents with clear specs and checks, then review, tune and play-test what comes back. For my games I built a dev panel that lets me tune every value while the game runs.",
-        },
-        {
-          title: "Before games",
-          description:
-            "15 years of web work: websites and themes used by thousands of customers, a CRM, an events portal with payments, WebXR experiences and the front end of an AI product on AWS.",
-        },
+      paragraphs: [
+        "I make **games and interactive 3D for the web** and take them all the way to release. Under **CodeFantasy Games** I built **Safari Rally** and **Final Space** on my own: gameplay, levels, models from Blender, and builds for Poki and CrazyGames that load fast on a phone.",
+        "Before games I spent **15 years in web development**. Themes for ThemeForest, an events portal with payments, a CRM for travel agents, **WebXR worlds** for Bully Entertainment and the front end of an **AI product on AWS**.",
+        "AI agents write a lot of my code now. My job is to **plan the work**, set the checks, and then **review and play-test** what comes back. For my games I wrote a dev panel that lets me tune any value while the game runs.",
       ],
     },
     education: {
@@ -219,6 +207,7 @@ export const DATA = {
         fullstack: [
           "Upload and validation of Excel and CSV files, analysis views and a dashboard with charts.",
           "Stripe subscriptions and checkout, sign-in with AWS Cognito, file uploads to S3, deploys to Elastic Beanstalk, IAM roles; parts of the FastAPI API and its migrations.",
+          "Worked on the services behind it: the web API and a separate analysis service in Docker, built for AWS Lambda.",
           "Melsonic: a music practice web app with recording, a synced metronome and sheet music.",
           "Worked on React Native apps alongside the web products.",
         ],
@@ -377,6 +366,18 @@ export const DATA = {
       video: "",
     },
     {
+      title: "Emerging Markets",
+      href: "https://www.youtube.com/watch?v=cJoFPKdfNKQ",
+      dates: "2020",
+      active: true,
+      description:
+        "An iOS app with interactive 3D views that show how diseases affect people, built with Three.js and Vue inside a native shell.",
+      technologies: ["Three.js", "Vue", "TypeScript", "iOS WKWebView"],
+      links: [{ type: "Video", href: "https://www.youtube.com/watch?v=cJoFPKdfNKQ" }],
+      image: "",
+      video: "/assets/videos/emerging-markets.mp4",
+    },
+    {
       title: "TravelBusinessClass CRM",
       href: "https://travelbusinessclass.com/",
       dates: "2023",
@@ -401,14 +402,26 @@ export const DATA = {
       video: "/assets/videos/ferienchecker.mp4",
     },
     {
+      title: "Wealty",
+      href: "",
+      dates: "2019",
+      active: true,
+      description:
+        "Design and front end of the Wealty platform at Codefactory47: a theme with many component variations, API integrations and a custom user dashboard.",
+      technologies: ["Vue", "WordPress", "Tailwind CSS", "UI/UX"],
+      links: [],
+      image: "",
+      video: "/assets/videos/wealty.mp4",
+    },
+    {
       title: "Realtyspace",
-      href: "https://realtyspace.codefactory47.com/",
+      href: "",
       dates: "2017",
       active: true,
       description:
         "A top-rated real-estate theme on ThemeForest: customisable front end and WordPress integration.",
       technologies: ["WordPress", "Sass", "Bootstrap", "Theme development"],
-      links: [{ type: "Demo", href: "https://realtyspace.codefactory47.com/" }],
+      links: [],
       image: "",
       video: "/assets/videos/realtyspace.mp4",
     },
