@@ -5,7 +5,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GUI } from 'three/addons/libs/lil-gui.module.min.js';
 import CameraData from '@/components/ui/presentation/data/camera.json'
 import { none } from '@/lib/functional/option';
-import { useJourneyStore } from '@/stores/journey';
 import { type StoreGeneric, storeToRefs } from 'pinia';
 import { watch } from 'vue';
 
@@ -131,8 +130,7 @@ const initializeCamera = (
     updatedManager.movement(step.value);
   })
 
-  // @ts-expect-error
-  keyboardListeners(manager, store);
+  keyboardListeners(store);
 
   // createGUI(camera, panelGUI)
 
@@ -157,54 +155,98 @@ const animateCamera = (
 }
 
 type MovementCameraType = (camera: THREE.PerspectiveCamera, controls: OrbitControls, cameraSteps: ReturnType<typeof cameraInfo>) => (step: number) => void
-const movementCamera: MovementCameraType = (camera, controls, cameraSteps) => (step: number) => {
-  // Perform smooth camera animation based on step
-  if (isNone(cameraSteps)) {
-    return
-  }
-  const stepInfo = cameraSteps.value.getStep(step);
-  if (isNone(stepInfo)) { 
-    return
-  }
-  camera.fov = 50
-  camera.updateProjectionMatrix()
-  gsap.to(camera.position, {
-    x: stepInfo.value.position.x,
-    y: stepInfo.value.position.y,
-    z: stepInfo.value.position.z,
-    duration: 2,
-    onUpdate: () => {
-      controls.target.set(
-        stepInfo.value.lookAt.x,
-        stepInfo.value.lookAt.y,
-        stepInfo.value.lookAt.z
-      );
-      controls.update();
-    }
-  });
-};
+type Heading = {
+  yaw: number,
+  pitch: number
+}
 
-const keyboardListeners = (
-  manager: ReturnType<typeof cameraManager>,
-  store: typeof useJourneyStore 
-) => {
-  const stepKeys = [0, 1, 2, 3, 4, 5].map(v => v.toString());
+const JOURNEY_FOV = 50
+
+const toVector = ({ x, y, z }: Point3D) => new THREE.Vector3(x, y, z)
+
+const headingOf = (direction: THREE.Vector3): Heading => ({
+  yaw: Math.atan2(direction.x, direction.z),
+  pitch: Math.asin(THREE.MathUtils.clamp(direction.y, -1, 1))
+})
+
+const directionOf = ({ yaw, pitch }: Heading) => new THREE.Vector3(
+  Math.sin(yaw) * Math.cos(pitch),
+  Math.sin(pitch),
+  Math.cos(yaw) * Math.cos(pitch)
+)
+
+const lerpAngle = (from: number, to: number, t: number) => {
+  const delta = THREE.MathUtils.euclideanModulo(to - from + Math.PI, Math.PI * 2) - Math.PI
+  return from + delta * t
+}
+
+const lerpHeading = (from: Heading, to: Heading, t: number): Heading => ({
+  yaw: lerpAngle(from.yaw, to.yaw, t),
+  pitch: THREE.MathUtils.lerp(from.pitch, to.pitch, t)
+})
+
+const flightPath = (from: THREE.Vector3, to: THREE.Vector3) => {
+  const distance = from.distanceTo(to)
+  const apex = from.clone().lerp(to, 0.5).add(new THREE.Vector3(0, distance * 0.3, 0))
+  return new THREE.QuadraticBezierCurve3(from, apex, to)
+}
+
+const flightDuration = (path: THREE.Curve<THREE.Vector3>) => THREE.MathUtils.clamp(path.getLength() / 140, 1.8, 3.6)
+
+const movementCamera: MovementCameraType = (camera, controls, cameraSteps) => {
+  let flight: gsap.core.Tween | undefined
+
+  return (step: number) => {
+    if (isNone(cameraSteps)) {
+      return
+    }
+    const stepInfo = cameraSteps.value.getStep(step)
+    if (isNone(stepInfo)) {
+      return
+    }
+
+    const destination = toVector(stepInfo.value.position)
+    const target = toVector(stepInfo.value.lookAt)
+    const path = flightPath(camera.position.clone(), destination)
+    const fromHeading = headingOf(camera.getWorldDirection(new THREE.Vector3()))
+    const toHeading = headingOf(target.clone().sub(destination).normalize())
+    const fromFov = camera.fov
+    const progress = { value: 0 }
+    const lookPoint = new THREE.Vector3()
+
+    flight?.kill()
+    controls.enabled = false
+
+    flight = gsap.to(progress, {
+      value: 1,
+      duration: flightDuration(path),
+      ease: 'power2.inOut',
+      onUpdate: () => {
+        path.getPoint(progress.value, camera.position)
+        lookPoint.copy(camera.position).add(directionOf(lerpHeading(fromHeading, toHeading, progress.value)))
+        camera.lookAt(lookPoint)
+        camera.fov = THREE.MathUtils.lerp(fromFov, JOURNEY_FOV, progress.value)
+        camera.updateProjectionMatrix()
+      },
+      onComplete: () => {
+        controls.target.copy(target)
+        controls.enabled = true
+        controls.update()
+      }
+    })
+  }
+}
+
+const keyboardListeners = (store: StoreGeneric) => {
+  const stepKeys = [0, 1, 2, 3, 4, 5].map(v => v.toString())
 
   window.addEventListener('keypress', (e: KeyboardEvent) => {
-    const foundIndex = stepKeys.indexOf(e.key);
-    if (foundIndex === -1 || manager.getStep() === foundIndex) {
-      return;
+    const foundIndex = stepKeys.indexOf(e.key)
+    if (foundIndex === -1 || store.step === foundIndex) {
+      return
     }
-
-    const updatedManager = manager.setCurrentStep(foundIndex);
-    updatedManager.movement(foundIndex);
-
-    // @ts-expect-error
-    const { setStep } = store
-    setStep(foundIndex)
-
-    // console.log(updatedManager.getStep());
-  });
-};
+    store.setStep(foundIndex)
+  })
+}
 
 export { initializeCamera, animateCamera }
