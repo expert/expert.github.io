@@ -8,6 +8,7 @@ const CHISINAU = { lat: 47.01, lon: 28.86 }
 const SWAY = 0.35
 const HERO_SCALE = 0.02
 const SINK = 2
+const WORLD_FROM = 0.12
 const UP = new THREE.Vector3(0, 1, 0)
 
 const toSurface = (lat: number, lon: number, radius = RADIUS) => {
@@ -169,6 +170,7 @@ export const animateGlobe = (
   const seconds = time / 1000
   const scale = HERO_SCALE ** (1 - descent.value)
   world.scale.setScalar(scale)
+  world.visible = descent.value > WORLD_FROM
 
   const growth = scale / HERO_SCALE
   globe.scale.setScalar(growth)

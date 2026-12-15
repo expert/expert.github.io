@@ -94,7 +94,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 
 	const componentHome = registerComponent(
 		() => initializeHome(world),
-		(home, time) => animateHome(home, time)
+		home => animateHome(home)
 	)
 
 	initializeDevices(world, journeyStore)

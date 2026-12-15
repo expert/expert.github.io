@@ -1,59 +1,58 @@
 import * as THREE from 'three'
+import CameraData from '../data/camera.json'
+import { descent } from './Globe'
 
-const ROOF = new THREE.Vector3(158.5, 18, -115)
-const GLOW = new THREE.Color(0x67e8f9).multiplyScalar(3)
+const SIGN = new THREE.Vector3(175, 0, -124)
+const SIGN_SIZE = new THREE.Vector2(12, 3.75)
+const POLE_HEIGHT = 5
 const PORCH = new THREE.Vector3(170, 7, -100)
+const VIEW = CameraData[1].position
+const SHOWN_FROM = 0.7
 
-const labelTexture = () => {
+const signTexture = () => {
   const canvas = document.createElement('canvas')
   canvas.width = 640
   canvas.height = 200
   const context = canvas.getContext('2d')!
-  context.fillStyle = 'rgba(6, 8, 20, 0.82)'
-  context.strokeStyle = 'rgba(103, 232, 249, 0.9)'
-  context.lineWidth = 4
+  context.fillStyle = '#0b1022'
+  context.strokeStyle = 'rgba(255, 255, 255, 0.35)'
+  context.lineWidth = 3
   context.beginPath()
-  context.roundRect(4, 4, 632, 192, 36)
+  context.roundRect(3, 3, 634, 194, 28)
   context.fill()
   context.stroke()
   context.textAlign = 'center'
-  context.fillStyle = '#67e8f9'
-  context.font = '600 34px Inter, system-ui, sans-serif'
-  context.letterSpacing = '8px'
-  context.fillText('HOME · CHIȘINĂU', 320, 78)
   context.fillStyle = '#ffffff'
-  context.font = '700 58px Inter, system-ui, sans-serif'
-  context.letterSpacing = '0px'
-  context.fillText('Alexei Cernobai', 320, 150)
+  context.font = '700 62px Inter, system-ui, sans-serif'
+  context.fillText('Alexei Cernobai', 320, 100)
+  context.fillStyle = '#9fb3c8'
+  context.font = '500 34px Inter, system-ui, sans-serif'
+  context.fillText('home · Chișinău', 320, 156)
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 4
+  texture.anisotropy = 8
   return texture
 }
 
-const Label = () => {
-  const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture(), fog: false }))
-  label.scale.set(19, 6, 1)
-  label.position.copy(ROOF).add(new THREE.Vector3(0, 15, 0))
-  return label
-}
+const Sign = () => {
+  const sign = new THREE.Group()
+  sign.position.copy(SIGN)
+  sign.rotation.y = Math.atan2(VIEW.x - SIGN.x, VIEW.z - SIGN.z)
 
-const Beam = () => {
-  const beam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.14, 0.14, 10, 8),
-    new THREE.MeshBasicMaterial({ color: GLOW, fog: false })
+  const board = new THREE.Mesh(
+    new THREE.PlaneGeometry(SIGN_SIZE.x, SIGN_SIZE.y),
+    new THREE.MeshBasicMaterial({ map: signTexture(), color: 0xdddddd, transparent: true })
   )
-  beam.position.copy(ROOF).add(new THREE.Vector3(0, 7, 0))
-  return beam
-}
+  board.position.y = POLE_HEIGHT + SIGN_SIZE.y / 2
 
-const Ring = () => {
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(1.2, 1.5, 40).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: GLOW, transparent: true, side: THREE.DoubleSide, fog: false })
+  const pole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.12, 0.12, POLE_HEIGHT, 8),
+    new THREE.MeshStandardMaterial({ color: 0x2a3042, roughness: 0.6 })
   )
-  ring.position.copy(ROOF).add(new THREE.Vector3(0, 2.6, 0))
-  return ring
+  pole.position.y = POLE_HEIGHT / 2
+
+  sign.add(board, pole)
+  return sign
 }
 
 const Porch = () => {
@@ -63,14 +62,11 @@ const Porch = () => {
 }
 
 export const initializeHome = (world: THREE.Object3D) => {
-  const ring = Ring()
-  world.add(Label(), Beam(), ring, Porch())
-  return { ring }
+  const sign = Sign()
+  world.add(sign, Porch())
+  return { sign }
 }
 
-export const animateHome = ({ ring }: ReturnType<typeof initializeHome>, time: number) => {
-  const pulse = (time / 1000 * 0.6) % 1
-  ring.scale.setScalar(1 + pulse * 2.5)
-  const material = ring.material as THREE.MeshBasicMaterial
-  material.opacity = 1 - pulse
+export const animateHome = ({ sign }: ReturnType<typeof initializeHome>) => {
+  sign.visible = descent.value > SHOWN_FROM
 }
