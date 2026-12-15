@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { readPixels, matches, lampPoolTexture, type Rgb } from './CityLights'
+import { readPixels, matches, type Rgb } from './CityLights'
+import { Halo, beamTexture } from './Glow'
 
 type Car = {
   body: THREE.Group
@@ -15,25 +16,36 @@ type Signal = {
   offset: number
 }
 
+type Bulb = {
+  channel: number
+  position: THREE.Vector3
+  normal: THREE.Vector3
+}
+
 const STREETS = {
   x: [-270, -216, -126, -18, 90, 180],
   z: [-198, -126, -9, 108, 207, 306]
 }
 const RANGE = { x: [-272, 192] as [number, number], z: [-200, 308] as [number, number] }
 const LANE_REACH = 8
-const FADE = 10
+const FADE = 24
 const SPEED = [4.5, 7.5]
 
 const BULBS: Rgb[][] = [[[0xc6, 0x00, 0x00]], [[0xff, 0xad, 0x00]], [[0x00, 0xc0, 0x46]]]
 const CYCLE = 9
 const SIGNAL_COLORS = [
-  new THREE.Color(0xff2a1a).multiplyScalar(6),
-  new THREE.Color(0xffa31a).multiplyScalar(5),
-  new THREE.Color(0x29ff78).multiplyScalar(4)
+  new THREE.Color(0xff2a1a).multiplyScalar(1.6),
+  new THREE.Color(0xffa31a).multiplyScalar(1.5),
+  new THREE.Color(0x29ff78).multiplyScalar(1.3)
 ]
+const SIGNAL_HALOS = [0xff3a22, 0xffa020, 0x30ff80]
+const SIGNAL_HALO_SIZE = 2.4
+const BULB_REACH = 0.7
 
-const HEADLIGHT = new THREE.Color(0xfff2d6).multiplyScalar(5)
-const TAILLIGHT = new THREE.Color(0xff2020).multiplyScalar(3)
+const HEADLIGHT = 0xfff2d6
+const TAILLIGHT = 0xff2a20
+const BEAM = new THREE.Color(0xfff0cc).multiplyScalar(0.45)
+const BEAM_LENGTH = 14
 
 const laneShare = (street: number, side: number) => THREE.MathUtils.euclideanModulo(street * 0.37 + side * 0.21, 1)
 
@@ -76,18 +88,72 @@ totalEmissiveRadiance = signalColors[0] * bulbs.r * lit.x + signalColors[1] * bu
   return material
 }
 
-const glowDot = (color: THREE.Color, radius: number) => new THREE.Mesh(
-  new THREE.SphereGeometry(radius, 8, 6),
-  new THREE.MeshBasicMaterial({ color })
-)
+const bulbsOf = (mesh: THREE.Mesh, mask: THREE.DataTexture) => {
+  const { data, width, height } = mask.image as { data: Uint8Array, width: number, height: number }
+  const position = mesh.geometry.getAttribute('position')
+  const uv = mesh.geometry.getAttribute('uv')
+  const index = mesh.geometry.index
+  const corner = (i: number) => index ? index.getX(i) : i
+  const count = index ? index.count : position.count
+  const triangle = new THREE.Triangle()
+  const bulbs: (Bulb & { sum: THREE.Vector3, count: number })[] = []
+
+  for (let i = 0; i < count; i += 3) {
+    const [a, b, c] = [corner(i), corner(i + 1), corner(i + 2)]
+    const u = (uv.getX(a) + uv.getX(b) + uv.getX(c)) / 3
+    const v = (uv.getY(a) + uv.getY(b) + uv.getY(c)) / 3
+    const x = THREE.MathUtils.clamp(Math.floor(u * width), 0, width - 1)
+    const y = THREE.MathUtils.clamp(Math.floor(v * height), 0, height - 1)
+    const channel = [0, 1, 2].find(channel => data[(y * width + x) * 4 + channel] > 0)
+    if (channel === undefined) {
+      continue
+    }
+    triangle.setFromAttributeAndIndices(position, a, b, c)
+    const center = triangle.getMidpoint(new THREE.Vector3())
+    const normal = triangle.getNormal(new THREE.Vector3())
+    const bulb = bulbs.find(bulb => bulb.channel === channel && bulb.position.distanceTo(center) < BULB_REACH)
+    if (bulb) {
+      bulb.sum.add(center)
+      bulb.normal.add(normal)
+      bulb.count++
+      bulb.position.copy(bulb.sum).divideScalar(bulb.count)
+    } else {
+      bulbs.push({ channel, position: center.clone(), normal, sum: center.clone(), count: 1 })
+    }
+  }
+  bulbs.forEach(bulb => bulb.normal.normalize())
+  return bulbs
+}
+
+const toCamera = new THREE.Vector3()
+const worldNormal = new THREE.Vector3()
+
+const SignalHalo = (mesh: THREE.Mesh, bulb: Bulb, lit: THREE.Vector3) => {
+  const halo = Halo(SIGNAL_HALOS[bulb.channel], SIGNAL_HALO_SIZE)
+  const material = halo.material as THREE.SpriteMaterial
+  halo.position.copy(bulb.position).addScaledVector(bulb.normal, 0.15)
+  halo.onBeforeRender = (_renderer, _scene, camera) => {
+    worldNormal.copy(bulb.normal).transformDirection(mesh.matrixWorld)
+    toCamera.setFromMatrixPosition(camera.matrixWorld).sub(halo.getWorldPosition(new THREE.Vector3())).normalize()
+    material.opacity = lit.getComponent(bulb.channel) * THREE.MathUtils.smoothstep(worldNormal.dot(toCamera), 0, 0.5)
+  }
+  mesh.add(halo)
+}
 
 const beamMaterial = () => new THREE.MeshBasicMaterial({
-  map: lampPoolTexture(),
-  color: new THREE.Color(0xfff0cc).multiplyScalar(0.5),
+  map: beamTexture(),
+  color: BEAM,
   transparent: true,
   depthWrite: false,
-  blending: THREE.AdditiveBlending
+  blending: THREE.AdditiveBlending,
+  polygonOffset: true,
+  polygonOffsetFactor: -2
 })
+
+const beamGeometry = (width: number) => new THREE.PlaneGeometry(width, BEAM_LENGTH)
+  .rotateX(-Math.PI / 2)
+  .rotateY(Math.PI)
+  .translate(0, 0, BEAM_LENGTH / 2)
 
 const Car = (mesh: THREE.Mesh, parent: THREE.Object3D, beam: THREE.Material): Car | undefined => {
   const box = new THREE.Box3().setFromObject(mesh)
@@ -115,19 +181,17 @@ const Car = (mesh: THREE.Mesh, parent: THREE.Object3D, beam: THREE.Material): Ca
   const lamp = (along: number, aside: number, height: number) =>
     forward.clone().multiplyScalar(along).addScaledVector(sideways, aside).setY(height - size.y / 2)
 
-  for (const aside of [-0.3, 0.3]) {
-    const headlight = glowDot(HEADLIGHT, 0.22)
-    headlight.position.copy(lamp(length / 2, width * aside, size.y * 0.45))
-    const taillight = glowDot(TAILLIGHT, 0.18)
-    taillight.position.copy(lamp(-length / 2, width * aside, size.y * 0.5))
+  for (const aside of [-0.32, 0.32]) {
+    const headlight = Halo(HEADLIGHT, 1.1)
+    headlight.position.copy(lamp(length / 2 + 0.05, width * aside, size.y * 0.42))
+    const taillight = Halo(TAILLIGHT, 0.7)
+    taillight.position.copy(lamp(-length / 2 - 0.05, width * aside, size.y * 0.48))
     body.add(headlight, taillight)
   }
 
-  const pool = new THREE.Mesh(new THREE.PlaneGeometry(width * 1.6, 11).rotateX(-Math.PI / 2), beam)
-  if (axis === 'x') {
-    pool.rotation.y = Math.PI / 2
-  }
-  pool.position.copy(lamp(length / 2 + 5.5, 0, 0.12))
+  const pool = new THREE.Mesh(beamGeometry(width * 2.2), beam)
+  pool.rotation.y = Math.atan2(forward.x, forward.z)
+  pool.position.copy(lamp(length / 2 - 0.3, 0, 0.15))
   body.add(pool)
 
   return {
@@ -170,6 +234,7 @@ export const initializeTraffic = (city: THREE.Object3D) => {
     const position = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3())
     const signal = { lit: new THREE.Vector3(), offset: (index % 2) * CYCLE / 2 + Math.abs(position.x + position.z) % 3 }
     mesh.material = signalMaterial(mesh.material as THREE.MeshStandardMaterial, mask, signal.lit)
+    bulbsOf(mesh, mask).forEach(bulb => SignalHalo(mesh, bulb, signal.lit))
     signals.push(signal)
   })
 }

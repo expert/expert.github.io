@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { Halo } from './Glow'
 
 type Rgb = [number, number, number]
 type Pixels = { data: Uint8ClampedArray, width: number, height: number }
@@ -9,11 +10,13 @@ const WINDOW_COLORS: Rgb[] = [[0x4c, 0x87, 0xc9], [0x26, 0x64, 0xac]]
 const HOSPITAL_CROSS_COLORS: Rgb[] = [[0xc6, 0x00, 0x00]]
 const LAMP_COLORS: Rgb[] = [[0xff, 0xad, 0x00]]
 
-const WINDOW_WARM = new THREE.Color(0xffb15e).multiplyScalar(1.7)
-const WINDOW_COOL = new THREE.Color(0x9cc6ff).multiplyScalar(1.2)
-const HOSPITAL_CROSS = new THREE.Color(0xff2b2b).multiplyScalar(7)
-const LAMP = new THREE.Color(0xffd08a).multiplyScalar(3.5)
-const SCHOOL_SIGN = new THREE.Color(0xffd27a).multiplyScalar(2.6)
+const WINDOW_WARM = new THREE.Color(0xffb15e).multiplyScalar(1.25)
+const WINDOW_COOL = new THREE.Color(0x9cc6ff).multiplyScalar(0.9)
+const HOSPITAL_CROSS = new THREE.Color(0xff3b30).multiplyScalar(1.15)
+const LAMP = new THREE.Color(0xffd08a).multiplyScalar(1.3)
+const LAMP_HALO = 0xffc070
+const LAMP_HALO_SIZE = 4.5
+const SCHOOL_SIGN = new THREE.Color(0xffd27a).multiplyScalar(0.95)
 const SCHOOL_LETTERS = new THREE.Box3(new THREE.Vector3(7, 18.3, -5.5), new THREE.Vector3(8, 21.7, 5.5))
 const WINDOWS_LIT = 0.7
 const LAMP_POOL_RADIUS = 9
@@ -220,7 +223,7 @@ const SchoolSign = (school: THREE.Mesh) => {
 }
 
 const HospitalLight = (hospital: THREE.Mesh, cross: GlowMask) => {
-  const light = new THREE.PointLight(0xff3030, 1600, 45)
+  const light = new THREE.PointLight(0xff3030, 420, 40)
   light.position.copy(glowCenter(hospital, cross.isSign)).add(new THREE.Vector3(-6, 0, 0))
   return light
 }
@@ -264,6 +267,11 @@ const lightUpCity = (city: THREE.Object3D, scene: THREE.Object3D) => {
     })
 
   scene.add(LampPools(lampPositions))
+  lampPositions.forEach(position => {
+    const halo = Halo(LAMP_HALO, LAMP_HALO_SIZE)
+    halo.position.copy(position)
+    scene.add(halo)
+  })
 }
 
 export { lightUpCity, readPixels, matches, lampPoolTexture, type Rgb }

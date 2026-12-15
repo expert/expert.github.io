@@ -5,9 +5,9 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 
 const BLOOM = {
-  strength: 0.7,
-  radius: 0.55,
-  threshold: 1
+  strength: 0.35,
+  radius: 0.35,
+  threshold: 1.1
 }
 
 const SAMPLES = 4
