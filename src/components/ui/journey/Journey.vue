@@ -5,12 +5,22 @@ import { emphasize } from "@/lib/utils";
 import ResumeCard from "@/components/ui/resume/ResumeCard.vue";
 import { useJourneyStore } from "@/stores/journey";
 
-const TOP_SKILLS = ["Three.js / WebGL", "TypeScript", "Blender", "React / Next.js", "Vue / Nuxt", "Node.js", "GLSL shaders", "Claude Code"]
+const SKILL_COLUMNS = [
+  { title: "Games & 3D", skills: ["Three.js / WebGL", "Blender", "GLSL shaders", "WebXR / A-Frame", "PixiJS"] },
+  { title: "Full-stack", skills: ["TypeScript", "Node.js", "Vue / Nuxt", "React / Next.js", "Python / FastAPI", "Microservices"] },
+]
 
-const topSkills = DATA.skillGroups
-  .flatMap(group => group.skills)
-  .filter(skill => TOP_SKILLS.includes(skill.name))
-  .map(skill => ({ name: skill.name, years: yearsOf(skill) }))
+const allSkills = DATA.skillGroups.flatMap(group => group.skills)
+
+const skillColumns = SKILL_COLUMNS.map(column => ({
+  title: column.title,
+  skills: column.skills
+    .map(name => allSkills.find(skill => skill.name === name)!)
+    .map(skill => ({ name: skill.name, years: yearsOf(skill) }))
+    .sort((a, b) => b.years - a.years),
+}))
+
+const aiTools = DATA.skillGroups.find(group => group.title === "AI in the workflow")!.skills.map(skill => skill.name)
 
 const journeyStore = useJourneyStore()
 
@@ -48,11 +58,15 @@ const contacts = [
         <p v-for="paragraph in DATA.section.about.paragraphs" :key="paragraph" v-html="emphasize(paragraph)" />
       </div>
       <div class="skills">
-        <div v-for="skill in topSkills" :key="skill.name" class="skill">
-          <span>{{ skill.name }}</span>
-          <span class="years">{{ skill.years }} y</span>
+        <div v-for="column in skillColumns" :key="column.title">
+          <h3>{{ column.title }}</h3>
+          <div v-for="skill in column.skills" :key="skill.name" class="skill">
+            <span>{{ skill.name }}</span>
+            <span class="years">{{ skill.years }} y</span>
+          </div>
         </div>
       </div>
+      <p class="ai">AI in my workflow: {{ aiTools.join(' · ') }}</p>
     </div>
   </section>
 
@@ -187,7 +201,7 @@ h2 {
 .skills {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px 24px;
+  gap: 24px;
   margin-top: 22px;
   padding-top: 18px;
   border-top: 1px solid rgb(255 255 255 / 0.08);
@@ -200,6 +214,24 @@ h2 {
   display: flex;
   justify-content: space-between;
   gap: 12px;
+}
+
+.skills h3 {
+  margin-bottom: 6px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #67e8f9;
+}
+
+.skill {
+  padding: 2px 0;
+}
+
+.ai {
+  margin-top: 14px;
+  font-size: 13px;
+  color: #71717a;
 }
 
 .years {
