@@ -31,7 +31,7 @@ const createVideoTexture = () => {
 }
 const createVideoMaterial = (videoTexture: THREE.VideoTexture) => {
     // 3. Create a mesh material and set the video texture as the map
-    return new THREE.MeshStandardMaterial({ map: videoTexture });
+    return new THREE.MeshBasicMaterial({ map: videoTexture });
 }
 
 const scaleDownBy = (x: number, y: number) => (scale: number) => [x / scale, y / scale]
@@ -56,9 +56,6 @@ const initializeSmartphone = (scene: THREE.Scene, store: StoreGeneric) => {
       return
     }
     const videoMaterial = createVideoMaterial(videoTexture)
-
-    videoMaterial.emissive = new THREE.Color(0x000000);  // Set emissive to black to avoid extra brightness
-    videoMaterial.emissiveIntensity = 0;    
 
     let displayMesh: THREE.Mesh | THREE.Object3D | null = null
     sceneModel.scene.traverse((child) => {

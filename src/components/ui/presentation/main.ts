@@ -8,6 +8,7 @@ import { useMouse } from '@vueuse/core';
 import { initializeTube, animateTube } from './components/BrainTube';
 import { initializeParticle, animateParticle } from './components/BrainParticles';
 import { initializeCity, animateCity } from './components/City';
+import { initializeNight, animateNight } from './components/Night';
 import { initializeCamera, animateCamera } from './components/Camera';
 import { animateNotebook, initializeNotebook } from './components/Notebook';
 import { initializeSmartphone, animateSmartphone } from './components/Smartphone';
@@ -61,9 +62,10 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 	// const panelGUI = new GUI( { width: 310 } );
 	const panelGUI = undefined;
 
-	const light = new THREE.AmbientLight(0x404040)
-	light.intensity = 50
-	scene.add(light)
+	const componentNight = registerComponent(
+		() => initializeNight(scene),
+		(night, time) => animateNight(night, time)
+	)
 
 	let camera: THREE.PerspectiveCamera;
 	const cameraComponent = registerComponent(
@@ -122,6 +124,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 	)
 
 	function animate(time: number) {
+		componentNight(time)
 		cameraComponent(time)
 		componentTubes(time)
 		componentParticles(time)

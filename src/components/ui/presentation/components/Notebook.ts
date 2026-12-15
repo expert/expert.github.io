@@ -35,7 +35,7 @@ const createVideoTexture = () => {
 }
 const createVideoMaterial = (videoTexture: THREE.VideoTexture) => {
     // 3. Create a mesh material and set the video texture as the map
-    return new THREE.MeshStandardMaterial({ map: videoTexture });
+    return new THREE.MeshBasicMaterial({ map: videoTexture });
 }
 
 const scaleDownBy = (x: number, y: number) => (scale: number) => [x / scale, y / scale]
