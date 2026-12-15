@@ -99,6 +99,8 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 
 	initializeDevices(world, journeyStore)
 
+	let drawn = false
+
 	function animate(time: number) {
 		componentNight(time)
 		cameraComponent(time)
@@ -106,6 +108,10 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 		componentHome(time)
 		componentCity(time)
 
+		if (!drawn) {
+			drawn = true
+			requestAnimationFrame(() => document.documentElement.classList.add('ready'))
+		}
 	}
 	renderer.setAnimationLoop( animate );
 }
