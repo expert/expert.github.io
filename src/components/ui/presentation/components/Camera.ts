@@ -16,7 +16,8 @@ type Point3D = {
 }
 type CameraStep = {
   position: Point3D,
-  lookAt: Point3D
+  lookAt: Point3D,
+  fov?: number
 }
 type CameraInfo = {
   getStep: (step: number) => Option<CameraStep>
@@ -126,12 +127,9 @@ const initializeCamera = (
   const { step } = storeToRefs(store) 
 
   watch(step, () => {
-    console.log('watch step', step.value)
     const updatedManager = manager.setCurrentStep(step.value);
     updatedManager.movement(step.value);
   })
-
-  keyboardListeners(store);
 
   // createGUI(camera, panelGUI)
 
@@ -212,6 +210,7 @@ const movementCamera: MovementCameraType = (camera, controls, cameraSteps) => {
     const fromHeading = headingOf(camera.getWorldDirection(new THREE.Vector3()))
     const toHeading = headingOf(target.clone().sub(destination).normalize())
     const fromFov = camera.fov
+    const toFov = stepInfo.value.fov ?? JOURNEY_FOV
     const progress = { value: 0 }
     const lookPoint = new THREE.Vector3()
 
@@ -226,7 +225,7 @@ const movementCamera: MovementCameraType = (camera, controls, cameraSteps) => {
         path.getPoint(progress.value, camera.position)
         lookPoint.copy(camera.position).add(directionOf(lerpHeading(fromHeading, toHeading, progress.value)))
         camera.lookAt(lookPoint)
-        camera.fov = THREE.MathUtils.lerp(fromFov, JOURNEY_FOV, progress.value)
+        camera.fov = THREE.MathUtils.lerp(fromFov, toFov, progress.value)
         camera.updateProjectionMatrix()
       },
       onComplete: () => {
@@ -236,18 +235,6 @@ const movementCamera: MovementCameraType = (camera, controls, cameraSteps) => {
       }
     })
   }
-}
-
-const keyboardListeners = (store: StoreGeneric) => {
-  const stepKeys = [0, 1, 2, 3, 4, 5].map(v => v.toString())
-
-  window.addEventListener('keypress', (e: KeyboardEvent) => {
-    const foundIndex = stepKeys.indexOf(e.key)
-    if (foundIndex === -1 || store.step === foundIndex) {
-      return
-    }
-    store.setStep(foundIndex)
-  })
 }
 
 export { initializeCamera, animateCamera }

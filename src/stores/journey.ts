@@ -5,7 +5,7 @@ import { ref, computed } from 'vue'
 // and `Store` (e.g. `useUserStore`, `useCartStore`, `useProductStore`)
 // the first argument is a unique id of the store across your application
 export const useJourneyStore = defineStore('journey', () => {
-  const step = ref(-1)
+  const step = ref(0)
   const name = ref('Alexei')
   const video = ref('/assets/videos/safari-rally.mp4')
   const doubleCount = computed(() => step.value * 2)
