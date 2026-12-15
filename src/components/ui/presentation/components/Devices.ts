@@ -3,6 +3,7 @@ import gsap from 'gsap'
 import { watch } from 'vue'
 import { storeToRefs, type StoreGeneric } from 'pinia'
 import { loadModel, type SceneModel } from '../Loader'
+import CameraData from '../data/camera.json'
 
 type Device = {
   model: THREE.Object3D
@@ -18,7 +19,8 @@ type Media = {
 }
 
 const TABLE = new THREE.Vector3(-143, 1.92, 261)
-const SEAT = new THREE.Vector3(-139.8, 3.3, 263.7)
+const VIEW = CameraData[4]
+const ANISOTROPY = 8
 
 const SCREEN_LEVEL = 0.85
 
@@ -72,6 +74,9 @@ const loadVideo = (src: string) => new Promise<Media>((resolve, reject) => {
   video.addEventListener('loadeddata', () => {
     const texture = new THREE.VideoTexture(video)
     texture.colorSpace = THREE.SRGBColorSpace
+    texture.generateMipmaps = true
+    texture.minFilter = THREE.LinearMipmapLinearFilter
+    texture.anisotropy = ANISOTROPY
     resolve({ texture, aspect: video.videoWidth / video.videoHeight, video })
   }, { once: true })
   video.addEventListener('error', reject, { once: true })
@@ -81,6 +86,7 @@ const loadVideo = (src: string) => new Promise<Media>((resolve, reject) => {
 const loadImage = async (src: string): Promise<Media> => {
   const texture = await new THREE.TextureLoader().loadAsync(src)
   texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = ANISOTROPY
   return { texture, aspect: texture.image.width / texture.image.height }
 }
 
@@ -100,9 +106,8 @@ const fitTo = (device: Device, media: Media) => {
 }
 
 const place = (device: Device) => {
-  const facing = Math.atan2(SEAT.x - TABLE.x, SEAT.z - TABLE.z)
   device.model.position.copy(TABLE)
-  device.model.rotation.y = facing
+  device.model.rotation.y = Math.atan2(VIEW.position.x - VIEW.lookAt.x, VIEW.position.z - VIEW.lookAt.z)
 }
 
 const swap = (from: Device | undefined, to: Device) => {
