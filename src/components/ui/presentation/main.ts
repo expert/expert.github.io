@@ -9,6 +9,8 @@ import { initializeTube, animateTube } from './components/BrainTube';
 import { initializeParticle, animateParticle } from './components/BrainParticles';
 import { initializeCity, animateCity } from './components/City';
 import { initializeNight, animateNight } from './components/Night';
+import { createComposer } from './components/PostProcessing';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { initializeCamera, animateCamera } from './components/Camera';
 import { animateNotebook, initializeNotebook } from './components/Notebook';
 import { initializeSmartphone, animateSmartphone } from './components/Smartphone';
@@ -38,9 +40,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 
 	const renderer = new THREE.WebGLRenderer({ antialias: true });
 	if(getSize) {
-		setTimeout(() => {
-			renderer.setSize( getSize.width(), getSize.height() );
-		}, 100)
+		setTimeout(onWindowResize, 100)
 	}
 
 	window.addEventListener("resize", onWindowResize, false);
@@ -54,6 +54,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 		camera.updateProjectionMatrix();
 
 		renderer.setSize(getSize.width(), getSize.height());
+		composer.setSize(getSize.width(), getSize.height());
 	}
 
 	elRef.value.appendChild( renderer.domElement );
@@ -68,14 +69,16 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 	)
 
 	let camera: THREE.PerspectiveCamera;
+	let composer: EffectComposer;
 	const cameraComponent = registerComponent(
 		() => {
 			const initialized = initializeCamera(scene, renderer, panelGUI, journeyStore)
 			camera = initialized.camera
+			composer = createComposer(renderer, scene, camera)
 			return initialized
 		},
 		(component, time) => {
-			animateCamera({ component, renderer, scene} , time)
+			animateCamera({ component, composer }, time)
 		}
 	)
 	

@@ -81,6 +81,9 @@ const initializeNotebook = (scene: THREE.Scene, store: StoreGeneric) => {
         }
         // child.material = notebook.material
       }
+      if (child instanceof THREE.Mesh && child.material instanceof THREE.MeshPhysicalMaterial) {
+        child.material.specularIntensity = 0
+      }
     });
     // 5. Create the mesh with the geometry and material
     // const videoMesh = new THREE.Mesh(geometryVideo, videoMaterial);

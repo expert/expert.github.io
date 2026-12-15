@@ -2,6 +2,7 @@ import {  isNone, Option, some } from '@/lib/functional/option';
 import * as THREE from 'three'
 import gsap from 'gsap';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { GUI } from 'three/addons/libs/lil-gui.module.min.js';
 import CameraData from '@/components/ui/presentation/data/camera.json'
 import { none } from '@/lib/functional/option';
@@ -137,7 +138,7 @@ const initializeCamera = (
   return { camera, manager }
 }
 const animateCamera = (
-  { component, renderer, scene} : { component: {camera: THREE.PerspectiveCamera, manager: any}, renderer: THREE.WebGLRenderer, scene: THREE.Scene} , 
+  { component, composer } : { component: {camera: THREE.PerspectiveCamera, manager: any}, composer: EffectComposer } , 
   time: number
 ): void => {
   // Create a target distance from the camera to calculate the lookAt point
@@ -151,7 +152,7 @@ const animateCamera = (
   // const lookAtPosition = new THREE.Vector3();
   // lookAtPosition.copy(component.camera.position).add(cameraDirection.multiplyScalar(distance));
 
-  renderer.render( scene, component.camera );
+  composer.render();
 }
 
 type MovementCameraType = (camera: THREE.PerspectiveCamera, controls: OrbitControls, cameraSteps: ReturnType<typeof cameraInfo>) => (step: number) => void

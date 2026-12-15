@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { loadModel } from '../Loader'
+import { loadModel, type SceneModel } from '../Loader'
+import { lightUpCity } from './CityLights'
 const City = function() {
   console.log('Should start the city')
 }
@@ -9,8 +10,9 @@ const initializeCity = (scene: THREE.Scene) => {
 
   const cityModel = loadModel('/assets/gltf/city.glb').then(model => {
 
-    // @ts-expect-error
-    scene.add(model.scene)
+    const { scene: city } = model as SceneModel
+    scene.add(city)
+    lightUpCity(city, scene)
     console.log(model)
   })
   .catch(error => console.error(error))
