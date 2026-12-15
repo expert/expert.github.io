@@ -1,27 +1,73 @@
 <template>
-  <div 
-    :class="['grid relative z-10', shouldStartJourney ? 'grid-cols-2' : 'grid-cols-1']"
-  >
-    <Hero v-if="!shouldStartJourney" @start-journey="startJourneyClicked" />
-    <Journey class="col-start-2" v-else />
+  <div ref="home" class="home relative z-10">
+    <section id="hero" data-step="0" class="screen hero-screen">
+      <Hero @start-journey="scrollTo('about')" />
+    </section>
+    <Journey />
+    <nav class="dots" aria-label="Sections">
+      <a
+        v-for="(section, index) in SECTIONS"
+        :key="section.id"
+        :href="`#${section.id}`"
+        :class="['dot', { active: step === index }]"
+        @click.prevent="scrollTo(section.id)"
+      >
+        <span class="label">{{ section.label }}</span>
+      </a>
+    </nav>
   </div>
 </template>
+
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { storeToRefs } from 'pinia'
 import { Hero } from "@/components/ui/hero"
 import { Journey } from "@/components/ui/journey"
-import { useJourneyStore } from '@/stores/journey';
-import { GtmSupport, useGtm } from '@gtm-support/vue-gtm';
+import { useJourneyStore } from '@/stores/journey'
+import { GtmSupport, useGtm } from '@gtm-support/vue-gtm'
 
-const shouldStartJourney = ref(false)
-const { setStep }  = useJourneyStore()
-const startJourneyClicked = () => {
-  shouldStartJourney.value = true
-  setStep(0)
+const SECTIONS = [
+  { id: 'hero', label: 'Intro' },
+  { id: 'about', label: 'About' },
+  { id: 'education', label: 'Education' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'contact', label: 'Contact' },
+]
+
+const home = useTemplateRef('home')
+const journeyStore = useJourneyStore()
+const { step } = storeToRefs(journeyStore)
+
+const scrollTo = (id: string) => {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 }
 
+const observer = new IntersectionObserver(
+  entries => entries
+    .filter(entry => entry.isIntersecting)
+    .forEach(entry => journeyStore.setStep(Number((entry.target as HTMLElement).dataset.step))),
+  { rootMargin: '-50% 0px -50% 0px' }
+)
+
+const onKey = (event: KeyboardEvent) => {
+  const section = SECTIONS[Number(event.key)]
+  if (section && !(event.target instanceof HTMLInputElement)) {
+    scrollTo(section.id)
+  }
+}
+
+onMounted(() => {
+  home.value?.querySelectorAll('[data-step]').forEach(section => observer.observe(section))
+  window.addEventListener('keydown', onKey)
+})
+
+onBeforeUnmount(() => {
+  observer.disconnect()
+  window.removeEventListener('keydown', onKey)
+})
+
 const gtm: GtmSupport | undefined = useGtm()
-console.log('gtm', gtm?.enabled(), gtm?.debugEnabled())
 
 gtm?.trackEvent({
   event: 'HomeView',
@@ -31,5 +77,74 @@ gtm?.trackEvent({
   value: 5000,
   noninteraction: false,
 });
-
 </script>
+
+<style scoped>
+.home :deep(.screen) {
+  display: flex;
+  align-items: center;
+  min-height: 100dvh;
+  padding: 96px 0;
+  scroll-snap-align: start;
+}
+
+.hero-screen {
+  justify-content: center;
+}
+
+.dots {
+  position: fixed;
+  top: 50%;
+  right: clamp(12px, 2.5vw, 32px);
+  z-index: 20;
+  display: grid;
+  gap: 14px;
+  transform: translateY(-50%);
+}
+
+.dot {
+  position: relative;
+  display: block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 50%;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.dot.active {
+  border-color: #67e8f9;
+  background: #67e8f9;
+  transform: scale(1.3);
+}
+
+.label {
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: #fff;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.dot:hover .label,
+.dot.active .label {
+  opacity: 0.85;
+}
+
+@media (max-width: 760px) {
+  .label {
+    display: none;
+  }
+}
+</style>
+
+<style>
+html:has(.home) {
+  scroll-snap-type: y proximity;
+}
+</style>

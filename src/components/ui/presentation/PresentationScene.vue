@@ -19,7 +19,7 @@ watch(video, () => {
 
 </script>
 <template>
-  <div class="h-full w-full absolute">
+  <div class="fixed inset-0">
       <div ref="canvas" class=" h-full w-full"></div>
   </div>
   <!-- HTML: Create a video element -->
