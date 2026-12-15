@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <script>
+      if (location.hash.indexOf('#/') === 0) history.replaceState(null, '', location.hash.slice(1));
+      addEventListener('load', function () {
+        setTimeout(function () { document.documentElement.classList.add('ready'); }, 4000);
+      });
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/icon.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#070d23" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alexei Cernobai · Game developer and technical artist, Three.js and full-stack web</title>
+    <meta name="description" content="Alexei Cernobai builds games and interactive 3D for the web: HTML5 games under CodeFantasy Games, Three.js, Blender, TypeScript, and 15+ years of front-end and full-stack work. Chișinău, Moldova, remote." />
+    <meta name="author" content="Alexei Cernobai" />
+    <link rel="canonical" href="https://expert.github.io/" />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="Alexei Cernobai · Game developer and technical artist, Three.js and full-stack web" />
+    <meta property="og:description" content="HTML5 games and interactive 3D for the web, with 15+ years of full-stack work behind them." />
+    <meta property="og:url" content="https://expert.github.io/" />
+    <meta property="og:image" content="https://expert.github.io/assets/images/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="profile:first_name" content="Alexei" />
+    <meta property="profile:last_name" content="Cernobai" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@lexx_expert" />
+
+    <link rel="me" href="https://codefantasy.games/" />
+    <link rel="me" href="https://www.linkedin.com/in/alexei-cernobai/" />
+    <link rel="me" href="https://github.com/expert" />
+    <link rel="me" href="https://x.com/lexx_expert" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://expert.github.io/#alexei",
+            "name": "Alexei Cernobai",
+            "alternateName": ["Cernobai Alexei", "lexx_expert"],
+            "jobTitle": ["Game developer", "Technical artist", "Full-stack developer"],
+            "description": "Game developer and technical artist who builds HTML5 games and interactive 3D for the web, with 15+ years of front-end and full-stack work. Founder of CodeFantasy Games.",
+            "url": "https://expert.github.io/",
+            "image": "https://expert.github.io/assets/images/photo.jpg",
+            "email": "mailto:alexei.cernobai@gmail.com",
+            "address": { "@type": "PostalAddress", "addressLocality": "Chișinău", "addressCountry": "MD" },
+            "alumniOf": { "@type": "CollegeOrUniversity", "name": "Academy of Economic Studies of Moldova", "url": "https://ase.md/" },
+            "worksFor": { "@id": "https://codefantasy.games/#studio" },
+            "sameAs": [
+              "https://codefantasy.games/",
+              "https://www.linkedin.com/in/alexei-cernobai/",
+              "https://github.com/expert",
+              "https://x.com/lexx_expert",
+              "https://t.me/alexeicern"
+            ],
+            "knowsAbout": ["Game development", "HTML5 games", "Three.js", "WebGL", "GLSL", "Blender", "Technical art", "TypeScript", "React", "Next.js", "Vue.js", "Node.js", "AWS", "AI-assisted development"]
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://codefantasy.games/#studio",
+            "name": "CodeFantasy Games",
+            "url": "https://codefantasy.games/",
+            "founder": { "@id": "https://expert.github.io/#alexei" }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://expert.github.io/#page",
+            "url": "https://expert.github.io/",
+            "name": "Alexei Cernobai · Portfolio",
+            "inLanguage": "en",
+            "mainEntity": { "@id": "https://expert.github.io/#alexei" }
+          }
+        ]
+      }
+    </script>
+
+    <link rel="preload" as="image" href="/assets/images/logo-mark.png" />
+    <style>
+      .boot {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 20px;
+        background: #070d23;
+        transition: opacity 0.6s ease, visibility 0.6s;
+      }
+
+      .ready .boot {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .boot img {
+        animation: boot-float 1.4s ease-in-out infinite alternate;
+      }
+
+      .boot span {
+        position: relative;
+        width: 72px;
+        height: 2px;
+        overflow: hidden;
+        border-radius: 1px;
+        background: rgb(103 232 249 / 0.15);
+      }
+
+      .boot span::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        border-radius: inherit;
+        background: #67e8f9;
+        animation: boot-line 1.1s ease-in-out infinite;
+      }
+
+      @keyframes boot-float {
+        to {
+          transform: translateY(-6px);
+        }
+      }
+
+      @keyframes boot-line {
+        from {
+          transform: translateX(-100%);
+        }
+
+        to {
+          transform: translateX(250%);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .boot img,
+        .boot span::after {
+          animation: none;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        .boot {
+          display: none;
+        }
+      </style>
+    </noscript>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZYNZEE11EK"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-ZYNZEE11EK');
+    </script>
+    <script type="module" crossorigin src="/assets/index-DHnyScG0.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BpAExy-4.css">
+  </head>
+  <body>
+    <div class="boot" aria-hidden="true">
+      <img src="/assets/images/logo-mark.png" alt="" width="36" height="44" />
+      <span></span>
+    </div>
+    <div id="app"></div>
+  </body>
+</html>

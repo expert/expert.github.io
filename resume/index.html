@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      if (location.hash.indexOf('#/') === 0) history.replaceState(null, '', location.hash.slice(1));
+      addEventListener('load', function () {
+        setTimeout(function () { document.documentElement.classList.add('ready'); }, 4000);
+      });
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/icon.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#070d23" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alexei Cernobai · CV · Game Developer &amp; Technical Artist</title>
+    <meta name="description" content="CV of Alexei Cernobai, game developer and technical artist: HTML5 games for Poki and CrazyGames, Three.js, Blender, TypeScript, and 15 years of front-end and full-stack work. PDF download." />
+    <meta name="author" content="Alexei Cernobai" />
+    <link rel="canonical" href="https://expert.github.io/resume/" />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="Alexei Cernobai · CV · Game Developer &amp; Technical Artist" />
+    <meta property="og:description" content="Game developer and technical artist: HTML5 games, Three.js, Blender, TypeScript." />
+    <meta property="og:url" content="https://expert.github.io/resume/" />
+    <meta property="og:image" content="https://expert.github.io/assets/images/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="profile:first_name" content="Alexei" />
+    <meta property="profile:last_name" content="Cernobai" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@lexx_expert" />
+
+    <link rel="me" href="https://codefantasy.games/" />
+    <link rel="me" href="https://www.linkedin.com/in/alexei-cernobai/" />
+    <link rel="me" href="https://github.com/expert" />
+    <link rel="me" href="https://x.com/lexx_expert" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://expert.github.io/#alexei",
+            "name": "Alexei Cernobai",
+            "alternateName": ["Cernobai Alexei", "lexx_expert"],
+            "jobTitle": ["Game developer", "Technical artist", "Full-stack developer"],
+            "description": "Game developer and technical artist who builds HTML5 games and interactive 3D for the web, with 15+ years of front-end and full-stack work. Founder of CodeFantasy Games.",
+            "url": "https://expert.github.io/",
+            "image": "https://expert.github.io/assets/images/photo.jpg",
+            "email": "mailto:alexei.cernobai@gmail.com",
+            "address": { "@type": "PostalAddress", "addressLocality": "Chișinău", "addressCountry": "MD" },
+            "alumniOf": { "@type": "CollegeOrUniversity", "name": "Academy of Economic Studies of Moldova", "url": "https://ase.md/" },
+            "worksFor": { "@id": "https://codefantasy.games/#studio" },
+            "sameAs": [
+              "https://codefantasy.games/",
+              "https://www.linkedin.com/in/alexei-cernobai/",
+              "https://github.com/expert",
+              "https://x.com/lexx_expert",
+              "https://t.me/alexeicern"
+            ],
+            "knowsAbout": ["Game development", "HTML5 games", "Three.js", "WebGL", "GLSL", "Blender", "Technical art", "TypeScript", "React", "Next.js", "Vue.js", "Node.js", "AWS", "AI-assisted development"]
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://codefantasy.games/#studio",
+            "name": "CodeFantasy Games",
+            "url": "https://codefantasy.games/",
+            "founder": { "@id": "https://expert.github.io/#alexei" }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://expert.github.io/#page",
+            "url": "https://expert.github.io/",
+            "name": "Alexei Cernobai · Portfolio",
+            "inLanguage": "en",
+            "mainEntity": { "@id": "https://expert.github.io/#alexei" }
+          }
+        ]
+      }
+    </script>
+
+    <link rel="preload" as="image" href="/assets/images/logo-mark.png" />
+    <style>
+      .boot {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 20px;
+        background: #070d23;
+        transition: opacity 0.6s ease, visibility 0.6s;
+      }
+
+      .ready .boot {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .boot img {
+        animation: boot-float 1.4s ease-in-out infinite alternate;
+      }
+
+      .boot span {
+        position: relative;
+        width: 72px;
+        height: 2px;
+        overflow: hidden;
+        border-radius: 1px;
+        background: rgb(103 232 249 / 0.15);
+      }
+
+      .boot span::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        border-radius: inherit;
+        background: #67e8f9;
+        animation: boot-line 1.1s ease-in-out infinite;
+      }
+
+      @keyframes boot-float {
+        to {
+          transform: translateY(-6px);
+        }
+      }
+
+      @keyframes boot-line {
+        from {
+          transform: translateX(-100%);
+        }
+
+        to {
+          transform: translateX(250%);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .boot img,
+        .boot span::after {
+          animation: none;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        .boot {
+          display: none;
+        }
+      </style>
+    </noscript>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZYNZEE11EK"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-ZYNZEE11EK');
+    </script>
+    <script type="module" crossorigin src="/assets/index-DHnyScG0.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BpAExy-4.css">
+  </head>
+  <body>
+    <div class="boot" aria-hidden="true">
+      <img src="/assets/images/logo-mark.png" alt="" width="36" height="44" />
+      <span></span>
+    </div>
+    <div id="app"><div data-v-d74dfedd="" class="fixed inset-0"><div class="h-full w-full"></div></div><header data-v-d74dfedd="" class="site-header solid"><a data-v-d74dfedd="" href="/" class="logo"><img data-v-d74dfedd="" src="/assets/images/logo-mark.png" alt="" width="107" height="132"><span data-v-d74dfedd="" class="logo-text"><span data-v-d74dfedd="" class="logo-name">Alexei Cernobai</span><span data-v-d74dfedd="" class="logo-tag">Games · 3D · Web</span></span></a><nav data-v-d74dfedd="" class="menu-links"><a data-v-d74dfedd="" href="https://codefantasy.games/" target="_blank">Games</a><a data-v-d74dfedd="" href="/resume/" class="router-link-active router-link-exact-active cta" aria-current="page">Resume</a></nav></header><main data-v-d74dfedd=""><div data-v-11cf394b="" data-v-d74dfedd="" class="cv"><nav data-v-11cf394b="" class="cv-bar"><a data-v-11cf394b="" aria-current="page" href="/resume/" class="router-link-active router-link-exact-active cv-tab active">Games &amp; Technical Art</a><a data-v-11cf394b="" href="/resume/fullstack/" class="cv-tab">Full-Stack</a><a data-v-11cf394b="" class="cv-download" href="/cv/Alexei-Cernobai-Game-Developer.pdf" download="">Download PDF</a></nav><article data-v-11cf394b="" class="paper"><header data-v-11cf394b="" class="head"><img data-v-11cf394b="" class="photo" src="/assets/images/photo.jpg" alt="Alexei Cernobai"><div data-v-11cf394b=""><h1 data-v-11cf394b="">Alexei Cernobai</h1><p data-v-11cf394b="" class="role">Game Developer &amp; Technical Artist</p><p data-v-11cf394b="" class="stack">HTML5 games · Three.js · TypeScript · Blender</p><ul data-v-11cf394b="" class="contacts"><li data-v-11cf394b="">Chișinău, Moldova · Remote</li><li data-v-11cf394b=""><a data-v-11cf394b="" href="mailto:alexei.cernobai@gmail.com">alexei.cernobai@gmail.com</a></li><li data-v-11cf394b=""><a data-v-11cf394b="" href="tel:+37379226130">+373 79 226 130</a></li><li data-v-11cf394b=""><a data-v-11cf394b="" href="https://www.linkedin.com/in/alexei-cernobai/">linkedin.com/in/alexei-cernobai</a></li><li data-v-11cf394b=""><a data-v-11cf394b="" href="https://codefantasy.games/">codefantasy.games</a></li><li data-v-11cf394b=""><a data-v-11cf394b="" href="https://expert.github.io/">expert.github.io</a></li><li data-v-11cf394b=""><a data-v-11cf394b="" href="https://github.com/expert">github.com/expert</a></li></ul></div></header><p data-v-11cf394b="" class="summary">I make HTML5 games and interactive 3D for the web, from the first idea to a build ready for game portals. Under CodeFantasy Games I designed, built and shipped Safari Rally and Final Space on my own: gameplay, UI, levels, the Blender-to-web asset pipeline, phone performance and builds for Poki and CrazyGames. Before games I spent 15 years in front-end and full-stack work, including WebXR experiences and an AI product. AI tools are part of my daily production, from code to assets.</p><div data-v-11cf394b="" class="columns"><main data-v-11cf394b=""><section data-v-11cf394b=""><h2 data-v-11cf394b="">Experience</h2><div data-v-11cf394b="" class="job"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Founder &amp; Game Developer · <a data-v-11cf394b="" href="https://codefantasy.games/">CodeFantasy Games</a></h3><span data-v-11cf394b="" class="period">2023 – present</span></div><ul data-v-11cf394b=""><li data-v-11cf394b="">Safari Rally: rally racing across a safari island with a co-driver, missions between races, a garage and car upgrades.</li><li data-v-11cf394b="">Final Space: a first-person shooter on a zombie space base with gun customisation and a boss on every level.</li><li data-v-11cf394b="">Built a Blender-to-web asset pipeline: a shared props library, generated levels, automatic level checks, meshopt and WebP compression for small first loads.</li><li data-v-11cf394b="">Built a shared dev panel for my games: live tuning of every value, a test bot and playtest reports.</li><li data-v-11cf394b="">Run AI coding agents in production: I write the spec, set the checks, then review and play-test the result.</li></ul></div><div data-v-11cf394b="" class="job"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">React Developer · <a data-v-11cf394b="" href="https://7code.ro/">7code</a></h3><span data-v-11cf394b="" class="period">2024 – 2025</span></div><ul data-v-11cf394b=""><li data-v-11cf394b="">WholeSum: built the front end of an AI product that finds themes, sentiment and confidence scores in open-ended survey answers.</li><li data-v-11cf394b="">Melsonic: recording, a metronome synced to the sheet music and audio timing in the browser.</li></ul></div><div data-v-11cf394b="" class="job"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Senior Front-end Developer · <a data-v-11cf394b="" href="https://travelbusinessclass.com/">TravelBusinessClass</a></h3><span data-v-11cf394b="" class="period">2022 – 2023</span></div><ul data-v-11cf394b=""><li data-v-11cf394b="">Built a back-office CRM for leads and travel agents with Vue 3, Nuxt 3 and live updates over WebSocket.</li></ul></div><div data-v-11cf394b="" class="job"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Three.js Creative Developer · <a data-v-11cf394b="" href="https://bullyentertainment.com/">Bully Entertainment</a></h3><span data-v-11cf394b="" class="period">2020 – 2022</span></div><ul data-v-11cf394b=""><li data-v-11cf394b="">Built WebXR and Three.js experiences for browsers and phones, among them Creative Factory (8th Wall, A-Frame).</li><li data-v-11cf394b="">Prepared and optimised 3D models in Blender for real-time use on the web.</li></ul></div><div data-v-11cf394b="" class="job"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Co-Founder · <a data-v-11cf394b="" href="https://themeforest.net/user/codefactory47">Codefactory47</a></h3><span data-v-11cf394b="" class="period">2016 – 2020</span></div><ul data-v-11cf394b=""><li data-v-11cf394b="">Designed and built premium website themes sold on ThemeForest, among them Realtyspace, used by 5,000+ customers.</li></ul></div><div data-v-11cf394b="" class="job earlier"><h3 data-v-11cf394b="">Earlier</h3><p data-v-11cf394b=""><strong data-v-11cf394b="">Ext.js Developer · Est Computers</strong>, 2015 – 2016. UI for a medical services application with an international team.</p><p data-v-11cf394b=""><strong data-v-11cf394b="">Front-end Developer · Think Software</strong>, 2010 – 2015. Real-estate websites: designs from Photoshop to HTML, MODX and WordPress.</p></div></section><section data-v-11cf394b=""><h2 data-v-11cf394b="">Selected projects</h2><div data-v-11cf394b="" class="project"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Safari Rally</h3><a data-v-11cf394b="" href="https://codefantasy.games/play/safari/">codefantasy.games/play/safari</a></div><p data-v-11cf394b="">Rally racing across a safari island against rival crews, with a co-driver who calls every bend. Missions between races, prize money, a garage and car upgrades. Made alone, from the idea to the portal build.</p><p data-v-11cf394b="" class="tech">TypeScript · Three.js · Blender · Poki · CrazyGames</p></div><div data-v-11cf394b="" class="project"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Final Space</h3><a data-v-11cf394b="" href="https://poki.com/en/g/final-space">poki.com/en/g/final-space</a></div><p data-v-11cf394b="">A goofy first-person shooter on a space base full of zombies. Clear it room by room, collect sci-fi guns, customise them at the gun bench and beat a boss on every level.</p><p data-v-11cf394b="" class="tech">TypeScript · Three.js · Blender · Poki</p></div><div data-v-11cf394b="" class="project"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Creative Factory</h3><a data-v-11cf394b="" href="https://bullyentertainment.8thwall.app/creativefactory/">bullyentertainment.8thwall.app/creativefactory</a></div><p data-v-11cf394b="">A WebXR world for Bully Entertainment that runs in the browser and on phones.</p><p data-v-11cf394b="" class="tech">Three.js · A-Frame · WebXR · Blender</p></div><div data-v-11cf394b="" class="project"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Emerging Markets</h3><a data-v-11cf394b="" href="https://www.youtube.com/watch?v=cJoFPKdfNKQ">youtube.com/watch?v=cJoFPKdfNKQ</a></div><p data-v-11cf394b="">An iOS app with interactive 3D views that show how diseases affect people, built with Three.js and Vue inside a native shell.</p><p data-v-11cf394b="" class="tech">Three.js · Vue · TypeScript · iOS WKWebView</p></div></section></main><aside data-v-11cf394b=""><section data-v-11cf394b=""><h2 data-v-11cf394b="">Skills</h2><p data-v-11cf394b="" class="hint">years of use</p><div data-v-11cf394b="" class="skill-group"><h3 data-v-11cf394b="">Games &amp; real-time 3D</h3><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Three.js / WebGL</span><span data-v-11cf394b="" class="skill-years">6</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 40%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">GLSL shaders</span><span data-v-11cf394b="" class="skill-years">3</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 20%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Babylon.js</span><span data-v-11cf394b="" class="skill-years">1</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 6.66667%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">PixiJS</span><span data-v-11cf394b="" class="skill-years">1</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 6.66667%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">WebXR / A-Frame</span><span data-v-11cf394b="" class="skill-years">2</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 13.3333%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Rust + Bevy</span><span data-v-11cf394b="" class="skill-years">1</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 6.66667%;"></span></span></div></div><div data-v-11cf394b="" class="skill-group"><h3 data-v-11cf394b="">Technical art</h3><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Blender</span><span data-v-11cf394b="" class="skill-years">6</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 40%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Photoshop</span><span data-v-11cf394b="" class="skill-years">16</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 100%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Figma</span><span data-v-11cf394b="" class="skill-years">8</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 53.3333%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Asset pipelines</span><span data-v-11cf394b="" class="skill-years">2</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 13.3333%;"></span></span></div></div><div data-v-11cf394b="" class="skill-group"><h3 data-v-11cf394b="">Code</h3><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">JavaScript</span><span data-v-11cf394b="" class="skill-years">16</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 100%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">TypeScript</span><span data-v-11cf394b="" class="skill-years">8</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 53.3333%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">React / Next.js</span><span data-v-11cf394b="" class="skill-years">2</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 13.3333%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">React Native</span><span data-v-11cf394b="" class="skill-years">1</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 6.66667%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Vue / Nuxt</span><span data-v-11cf394b="" class="skill-years">7</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 46.6667%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Node.js</span><span data-v-11cf394b="" class="skill-years">9</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 60%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">HTML / CSS</span><span data-v-11cf394b="" class="skill-years">16</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 100%;"></span></span></div></div><div data-v-11cf394b="" class="skill-group"><h3 data-v-11cf394b="">AI in the workflow</h3><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Claude Code</span><span data-v-11cf394b="" class="skill-years">1</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 6.66667%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">ChatGPT</span><span data-v-11cf394b="" class="skill-years">3</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 20%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Tripo AI (3D)</span><span data-v-11cf394b="" class="skill-years">1</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 6.66667%;"></span></span></div></div></section><section data-v-11cf394b=""><h2 data-v-11cf394b="">Languages</h2><p data-v-11cf394b="" class="line"><strong data-v-11cf394b="">Romanian</strong> · native</p><p data-v-11cf394b="" class="line"><strong data-v-11cf394b="">Russian</strong> · native</p><p data-v-11cf394b="" class="line"><strong data-v-11cf394b="">English</strong> · B1, daily at work</p><p data-v-11cf394b="" class="line"><strong data-v-11cf394b="">Ukrainian</strong> · intermediate</p></section><section data-v-11cf394b=""><h2 data-v-11cf394b="">Education</h2><p data-v-11cf394b="" class="line"><strong data-v-11cf394b="">IT Engineer · Economic Cybernetics, Statistics and Informatics</strong><br data-v-11cf394b=""> Academy of Economic Studies of Moldova, 2007 – 2011</p></section></aside></div></article></div></main></div>
+  </body>
+</html>

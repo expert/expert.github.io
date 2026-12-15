@@ -1,0 +1,29 @@
+# Alexei Cernobai
+
+> Alexei Cernobai (also written Cernobai Alexei) is a game developer and technical artist from Chișinău, Moldova, working remotely. He builds HTML5 games and interactive 3D for the web and has 15+ years of front-end and full-stack work. He is the founder of CodeFantasy Games. On GitHub he is "expert"; this site is his portfolio.
+
+## Games
+
+- [Safari Rally](https://codefantasy.games/play/safari/): rally racing across a safari island with a co-driver, missions between races and car upgrades. TypeScript, Three.js, Blender.
+- [Final Space](https://poki.com/en/g/final-space): a first-person shooter on a zombie space base with gun customisation and bosses. TypeScript, Three.js, Blender.
+- More games: https://codefantasy.games/
+
+## Experience
+
+- Founder and game developer, CodeFantasy Games, 2023 to now: HTML5 games end to end, a Blender-to-web asset pipeline, builds for Poki and CrazyGames.
+- React developer, 7code, 2024 to 2025: the front end of WholeSum, an AI product for survey analysis (Next.js, Stripe, AWS), and Melsonic, a music practice app.
+- Senior front-end developer, TravelBusinessClass, 2022 to 2023: a CRM in Vue 3 and Nuxt 3.
+- Three.js creative developer, Bully Entertainment, 2020 to 2022: WebXR and Three.js experiences.
+- Co-founder, Codefactory47, 2016 to 2020: website themes on ThemeForest.
+
+## CV
+
+- [Game developer and technical artist](https://expert.github.io/resume/): web page, PDF at https://expert.github.io/cv/Alexei-Cernobai-Game-Developer.pdf
+- [Senior full-stack developer](https://expert.github.io/resume/fullstack/): web page, PDF at https://expert.github.io/cv/Alexei-Cernobai-Full-Stack.pdf
+
+## Contact
+
+- Email: alexei.cernobai@gmail.com
+- LinkedIn: https://www.linkedin.com/in/alexei-cernobai/
+- CodeFantasy Games: https://codefantasy.games/
+- GitHub: https://github.com/expert
