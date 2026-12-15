@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "cv": "node scripts/cv.mjs"
   },
   "dependencies": {
     "@gtm-support/vue-gtm": "^3.1.0",
