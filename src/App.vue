@@ -20,13 +20,12 @@ const triggerResize = () => {
 <template>
   <PresentationScene></PresentationScene>
   <header class="site-header">
-    <RouterLink to="/" class="name" @click="restartScene">
-      Alexei Cernobai
-      <span class="role">Game developer · Technical artist · Full-stack</span>
+    <RouterLink to="/" class="logo" @click="restartScene">
+      <img src="/assets/images/logo.webp" alt="Alexei Cernobai · Games, 3D, Web" width="503" height="120" />
     </RouterLink>
     <nav class="menu-links">
       <a href="https://codefantasy.games/" target="_blank">Games</a>
-      <RouterLink to="/resume" @click="triggerResize">Resume</RouterLink>
+      <RouterLink to="/resume" class="cta" @click="triggerResize">Resume</RouterLink>
     </nav>
   </header>
   <main>
@@ -47,24 +46,15 @@ const triggerResize = () => {
   color: #fff;
 }
 
-.name {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+.logo img {
+  display: block;
+  width: auto;
+  height: 40px;
 }
 
-.role {
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: #a1a1aa;
-}
-
-@media (max-width: 720px) {
-  .role {
-    display: none;
+@media (max-width: 760px) {
+  .logo img {
+    height: 32px;
   }
 }
 
@@ -78,6 +68,7 @@ const triggerResize = () => {
 
 .menu-links {
   display: flex;
+  align-items: center;
   gap: 24px;
   font-size: 15px;
 }
@@ -89,5 +80,29 @@ const triggerResize = () => {
 .menu-links a:hover,
 .menu-links .router-link-active {
   opacity: 1;
+}
+
+.menu-links .cta {
+  padding: 8px 18px;
+  border-radius: 8px;
+  background: oklch(0.6569 0.196 275.75);
+  font-weight: 600;
+  opacity: 1;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.menu-links .cta:hover {
+  background: oklch(0.6 0.2 275.75);
+  box-shadow: 0 0 0 4px oklch(0.6569 0.196 275.75 / 0.25);
+}
+
+@media (max-width: 760px) {
+  .menu-links {
+    gap: 16px;
+  }
+
+  .menu-links .cta {
+    padding: 6px 14px;
+  }
 }
 </style>
