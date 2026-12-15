@@ -22,7 +22,11 @@ const work = computed(() =>
   }))
 )
 
-const recentWork = computed(() => work.value.filter(job => Number(job.start) >= 2016))
+const recentWork = computed(() =>
+  work.value
+    .filter(job => Number(job.start) >= 2016)
+    .sort((a, b) => Number(b.company === profile.value.lead) - Number(a.company === profile.value.lead))
+)
 const earlierWork = computed(() => work.value.filter(job => Number(job.start) < 2016))
 
 const projects = computed(() =>

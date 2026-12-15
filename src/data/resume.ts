@@ -91,6 +91,7 @@ export const DATA = {
       stack: "HTML5 games · Three.js · TypeScript · Blender",
       summary:
         "I make HTML5 games and interactive 3D for the web, from the first idea to a build ready for game portals. Under CodeFantasy Games I designed, built and shipped Safari Rally and Final Space on my own: gameplay, UI, levels, the Blender-to-web asset pipeline, phone performance and builds for Poki and CrazyGames. Before games I spent 15 years in front-end and full-stack work, including WebXR experiences and an AI product. AI tools are part of my daily production, from code to assets.",
+      lead: "CodeFantasy Games",
       projects: ["Safari Rally", "Final Space", "Creative Factory", "Emerging Markets"],
       skills: ["Games & real-time 3D", "Technical art", "Code", "AI in the workflow"],
     },
@@ -99,6 +100,7 @@ export const DATA = {
       stack: "React / Next.js · TypeScript · Node.js · AWS",
       summary:
         "Full-stack developer with 15 years of building web products: marketplace themes, portals, a CRM, the front end of an AI analytics product with payments and AWS, and React Native apps. React and Next.js today, Vue and Nuxt before that. My edge is interactive 3D: Three.js and WebGL, which I also use to make my own browser games.",
+      lead: "7code",
       projects: ["WholeSum", "Melsonic", "TravelBusinessClass CRM", "Ferienchecker.at", "Wealty"],
       skills: ["Code", "Back end & cloud", "Games & real-time 3D", "AI in the workflow"],
     },
