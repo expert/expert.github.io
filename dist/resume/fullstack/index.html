@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      if (location.hash.indexOf('#/') === 0) history.replaceState(null, '', location.hash.slice(1));
+      addEventListener('load', function () {
+        setTimeout(function () { document.documentElement.classList.add('ready'); }, 4000);
+      });
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/icon.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#070d23" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alexei Cernobai · CV · Senior Full-Stack Developer</title>
+    <meta name="description" content="CV of Alexei Cernobai, senior full-stack developer: React, Next.js, Vue, Node.js, AWS and Three.js, 15 years of building web products. PDF download." />
+    <meta name="author" content="Alexei Cernobai" />
+    <link rel="canonical" href="https://expert.github.io/resume/fullstack/" />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="Alexei Cernobai · CV · Senior Full-Stack Developer" />
+    <meta property="og:description" content="Senior full-stack developer: React, Next.js, Vue, Node.js, AWS and Three.js." />
+    <meta property="og:url" content="https://expert.github.io/resume/fullstack/" />
+    <meta property="og:image" content="https://expert.github.io/assets/images/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="profile:first_name" content="Alexei" />
+    <meta property="profile:last_name" content="Cernobai" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@lexx_expert" />
+
+    <link rel="me" href="https://codefantasy.games/" />
+    <link rel="me" href="https://www.linkedin.com/in/alexei-cernobai/" />
+    <link rel="me" href="https://github.com/expert" />
+    <link rel="me" href="https://x.com/lexx_expert" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://expert.github.io/#alexei",
+            "name": "Alexei Cernobai",
+            "alternateName": ["Cernobai Alexei", "lexx_expert"],
+            "jobTitle": ["Game developer", "Technical artist", "Full-stack developer"],
+            "description": "Game developer and technical artist who builds HTML5 games and interactive 3D for the web, with 15+ years of front-end and full-stack work. Founder of CodeFantasy Games.",
+            "url": "https://expert.github.io/",
+            "image": "https://expert.github.io/assets/images/photo.jpg",
+            "email": "mailto:alexei.cernobai@gmail.com",
+            "address": { "@type": "PostalAddress", "addressLocality": "Chișinău", "addressCountry": "MD" },
+            "alumniOf": { "@type": "CollegeOrUniversity", "name": "Academy of Economic Studies of Moldova", "url": "https://ase.md/" },
+            "worksFor": { "@id": "https://codefantasy.games/#studio" },
+            "sameAs": [
+              "https://codefantasy.games/",
+              "https://www.linkedin.com/in/alexei-cernobai/",
+              "https://github.com/expert",
+              "https://x.com/lexx_expert",
+              "https://t.me/alexeicern"
+            ],
+            "knowsAbout": ["Game development", "HTML5 games", "Three.js", "WebGL", "GLSL", "Blender", "Technical art", "TypeScript", "React", "Next.js", "Vue.js", "Node.js", "AWS", "AI-assisted development"]
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://codefantasy.games/#studio",
+            "name": "CodeFantasy Games",
+            "url": "https://codefantasy.games/",
+            "founder": { "@id": "https://expert.github.io/#alexei" }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://expert.github.io/#page",
+            "url": "https://expert.github.io/",
+            "name": "Alexei Cernobai · Portfolio",
+            "inLanguage": "en",
+            "mainEntity": { "@id": "https://expert.github.io/#alexei" }
+          }
+        ]
+      }
+    </script>
+
+    <link rel="preload" as="image" href="/assets/images/logo-mark.png" />
+    <style>
+      .boot {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 20px;
+        background: #070d23;
+        transition: opacity 0.6s ease, visibility 0.6s;
+      }
+
+      .ready .boot {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .boot img {
+        animation: boot-float 1.4s ease-in-out infinite alternate;
+      }
+
+      .boot span {
+        position: relative;
+        width: 72px;
+        height: 2px;
+        overflow: hidden;
+        border-radius: 1px;
+        background: rgb(103 232 249 / 0.15);
+      }
+
+      .boot span::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        border-radius: inherit;
+        background: #67e8f9;
+        animation: boot-line 1.1s ease-in-out infinite;
+      }
+
+      @keyframes boot-float {
+        to {
+          transform: translateY(-6px);
+        }
+      }
+
+      @keyframes boot-line {
+        from {
+          transform: translateX(-100%);
+        }
+
+        to {
+          transform: translateX(250%);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .boot img,
+        .boot span::after {
+          animation: none;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        .boot {
+          display: none;
+        }
+      </style>
+    </noscript>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZYNZEE11EK"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-ZYNZEE11EK');
+    </script>
+    <script type="module" crossorigin src="/assets/index-DHnyScG0.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BpAExy-4.css">
+  </head>
+  <body>
+    <div class="boot" aria-hidden="true">
+      <img src="/assets/images/logo-mark.png" alt="" width="36" height="44" />
+      <span></span>
+    </div>
+    <div id="app"><div data-v-d74dfedd="" class="fixed inset-0"><div class="h-full w-full"></div></div><header data-v-d74dfedd="" class="site-header solid"><a data-v-d74dfedd="" href="/" class="logo"><img data-v-d74dfedd="" src="/assets/images/logo-mark.png" alt="" width="107" height="132"><span data-v-d74dfedd="" class="logo-text"><span data-v-d74dfedd="" class="logo-name">Alexei Cernobai</span><span data-v-d74dfedd="" class="logo-tag">Games · 3D · Web</span></span></a><nav data-v-d74dfedd="" class="menu-links"><a data-v-d74dfedd="" href="https://codefantasy.games/" target="_blank">Games</a><a data-v-d74dfedd="" href="/resume/" class="cta">Resume</a></nav></header><main data-v-d74dfedd=""><div data-v-11cf394b="" data-v-d74dfedd="" class="cv"><nav data-v-11cf394b="" class="cv-bar"><a data-v-11cf394b="" href="/resume/" class="cv-tab">Games &amp; Technical Art</a><a data-v-11cf394b="" aria-current="page" href="/resume/fullstack/" class="router-link-active router-link-exact-active cv-tab active">Full-Stack</a><a data-v-11cf394b="" class="cv-download" href="/cv/Alexei-Cernobai-Full-Stack.pdf" download="">Download PDF</a></nav><article data-v-11cf394b="" class="paper"><header data-v-11cf394b="" class="head"><img data-v-11cf394b="" class="photo" src="/assets/images/photo.jpg" alt="Alexei Cernobai"><div data-v-11cf394b=""><h1 data-v-11cf394b="">Alexei Cernobai</h1><p data-v-11cf394b="" class="role">Senior Full-Stack Developer</p><p data-v-11cf394b="" class="stack">React / Next.js · TypeScript · Node.js · AWS</p><ul data-v-11cf394b="" class="contacts"><li data-v-11cf394b="">Chișinău, Moldova · Remote</li><li data-v-11cf394b=""><a data-v-11cf394b="" href="mailto:alexei.cernobai@gmail.com">alexei.cernobai@gmail.com</a></li><li data-v-11cf394b=""><a data-v-11cf394b="" href="tel:+37379226130">+373 79 226 130</a></li><li data-v-11cf394b=""><a data-v-11cf394b="" href="https://www.linkedin.com/in/alexei-cernobai/">linkedin.com/in/alexei-cernobai</a></li><li data-v-11cf394b=""><a data-v-11cf394b="" href="https://codefantasy.games/">codefantasy.games</a></li><li data-v-11cf394b=""><a data-v-11cf394b="" href="https://expert.github.io/">expert.github.io</a></li><li data-v-11cf394b=""><a data-v-11cf394b="" href="https://github.com/expert">github.com/expert</a></li></ul></div></header><p data-v-11cf394b="" class="summary">Full-stack developer with 15 years of building web products: marketplace themes, portals, a CRM, the front end of an AI analytics product with payments and AWS, and React Native apps. React and Next.js today, Vue and Nuxt before that. My edge is interactive 3D: Three.js and WebGL, which I also use to make my own browser games.</p><div data-v-11cf394b="" class="columns"><main data-v-11cf394b=""><section data-v-11cf394b=""><h2 data-v-11cf394b="">Experience</h2><div data-v-11cf394b="" class="job"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">React Developer · <a data-v-11cf394b="" href="https://7code.ro/">7code</a></h3><span data-v-11cf394b="" class="period">2024 – 2025</span></div><ul data-v-11cf394b=""><li data-v-11cf394b="">WholeSum: built the front end of an AI product that finds themes, sentiment and confidence scores in open-ended survey answers.</li><li data-v-11cf394b="">Upload and validation of Excel and CSV files, analysis views and a dashboard with charts.</li><li data-v-11cf394b="">Stripe subscriptions and checkout, sign-in with AWS Cognito, file uploads to S3, deploys to Elastic Beanstalk, IAM roles; parts of the FastAPI API and its migrations.</li><li data-v-11cf394b="">Worked on the services behind it: the web API and a separate analysis service in Docker, built for AWS Lambda.</li><li data-v-11cf394b="">Melsonic: a music practice web app with recording, a synced metronome and sheet music.</li><li data-v-11cf394b="">Worked on React Native apps alongside the web products.</li></ul></div><div data-v-11cf394b="" class="job"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Founder &amp; Game Developer · <a data-v-11cf394b="" href="https://codefantasy.games/">CodeFantasy Games</a></h3><span data-v-11cf394b="" class="period">2023 – present</span></div><ul data-v-11cf394b=""><li data-v-11cf394b="">Safari Rally: rally racing across a safari island with a co-driver, missions between races, a garage and car upgrades.</li><li data-v-11cf394b="">Final Space: a first-person shooter on a zombie space base with gun customisation and a boss on every level.</li><li data-v-11cf394b="">Shipped games with analytics and portal SDKs, tested on phones first.</li></ul></div><div data-v-11cf394b="" class="job"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Senior Front-end Developer · <a data-v-11cf394b="" href="https://travelbusinessclass.com/">TravelBusinessClass</a></h3><span data-v-11cf394b="" class="period">2022 – 2023</span></div><ul data-v-11cf394b=""><li data-v-11cf394b="">Built a back-office CRM for leads and travel agents with Vue 3, Nuxt 3 and live updates over WebSocket.</li></ul></div><div data-v-11cf394b="" class="job"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Three.js Creative Developer · <a data-v-11cf394b="" href="https://bullyentertainment.com/">Bully Entertainment</a></h3><span data-v-11cf394b="" class="period">2020 – 2022</span></div><ul data-v-11cf394b=""><li data-v-11cf394b="">Built WebXR and Three.js experiences for browsers and phones, among them Creative Factory (8th Wall, A-Frame).</li></ul></div><div data-v-11cf394b="" class="job"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Co-Founder · <a data-v-11cf394b="" href="https://themeforest.net/user/codefactory47">Codefactory47</a></h3><span data-v-11cf394b="" class="period">2016 – 2020</span></div><ul data-v-11cf394b=""><li data-v-11cf394b="">Designed and built premium website themes sold on ThemeForest, among them Realtyspace, used by 5,000+ customers.</li></ul></div><div data-v-11cf394b="" class="job earlier"><h3 data-v-11cf394b="">Earlier</h3><p data-v-11cf394b=""><strong data-v-11cf394b="">Ext.js Developer · Est Computers</strong>, 2015 – 2016. UI for a medical services application with an international team.</p><p data-v-11cf394b=""><strong data-v-11cf394b="">Front-end Developer · Think Software</strong>, 2010 – 2015. Real-estate websites: designs from Photoshop to HTML, MODX and WordPress.</p></div></section><section data-v-11cf394b=""><h2 data-v-11cf394b="">Selected projects</h2><div data-v-11cf394b="" class="project"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">WholeSum</h3><a data-v-11cf394b="" href="https://wholesum.tech/">wholesum.tech</a></div><p data-v-11cf394b="">An AI product that analyses open-ended survey answers. I built its front end: file upload, analysis views, a dashboard, Stripe subscriptions and sign-in on AWS.</p><p data-v-11cf394b="" class="tech">Next.js · React · TypeScript · AWS · Stripe</p></div><div data-v-11cf394b="" class="project"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Melsonic</h3><a data-v-11cf394b="" href="https://melsonic.com/">melsonic.com</a></div><p data-v-11cf394b="">A music practice web app: record yourself, play along with a metronome synced to the sheet music.</p><p data-v-11cf394b="" class="tech">Next.js · React · TypeScript · Web Audio</p></div><div data-v-11cf394b="" class="project"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">TravelBusinessClass CRM</h3><a data-v-11cf394b="" href="https://travelbusinessclass.com/">travelbusinessclass.com</a></div><p data-v-11cf394b="">A back-office CRM for leads and travel agents with live updates over WebSocket.</p><p data-v-11cf394b="" class="tech">Vue 3 · Nuxt 3 · TypeScript · WebSocket · Tailwind CSS</p></div><div data-v-11cf394b="" class="project"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Ferienchecker.at</h3><a data-v-11cf394b="" href="https://ferienchecker.at/">ferienchecker.at</a></div><p data-v-11cf394b="">An events portal with memberships, built full-stack: PayPal and SMS payments, email notifications and PDF invoices.</p><p data-v-11cf394b="" class="tech">Nuxt · Vue · Node.js · Koa · MySQL · PayPal</p></div><div data-v-11cf394b="" class="project"><div data-v-11cf394b="" class="job-head"><h3 data-v-11cf394b="">Wealty</h3><!----></div><p data-v-11cf394b="">Design and front end of the Wealty platform at Codefactory47: a theme with many component variations, API integrations and a custom user dashboard.</p><p data-v-11cf394b="" class="tech">Vue · WordPress · Tailwind CSS · UI/UX</p></div></section></main><aside data-v-11cf394b=""><section data-v-11cf394b=""><h2 data-v-11cf394b="">Skills</h2><p data-v-11cf394b="" class="hint">years of use</p><div data-v-11cf394b="" class="skill-group"><h3 data-v-11cf394b="">Code</h3><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">JavaScript</span><span data-v-11cf394b="" class="skill-years">16</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 100%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">TypeScript</span><span data-v-11cf394b="" class="skill-years">8</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 53.3333%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">React / Next.js</span><span data-v-11cf394b="" class="skill-years">2</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 13.3333%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">React Native</span><span data-v-11cf394b="" class="skill-years">1</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 6.66667%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Vue / Nuxt</span><span data-v-11cf394b="" class="skill-years">7</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 46.6667%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Node.js</span><span data-v-11cf394b="" class="skill-years">9</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 60%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">HTML / CSS</span><span data-v-11cf394b="" class="skill-years">16</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 100%;"></span></span></div></div><div data-v-11cf394b="" class="skill-group"><h3 data-v-11cf394b="">Back end &amp; cloud</h3><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Python / FastAPI</span><span data-v-11cf394b="" class="skill-years">1</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 6.66667%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Microservices</span><span data-v-11cf394b="" class="skill-years">2</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 13.3333%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">REST APIs</span><span data-v-11cf394b="" class="skill-years">10</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 66.6667%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">AWS (Cognito, S3, Beanstalk, IAM)</span><span data-v-11cf394b="" class="skill-years">1</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 6.66667%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Stripe</span><span data-v-11cf394b="" class="skill-years">2</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 13.3333%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">PostgreSQL / MySQL</span><span data-v-11cf394b="" class="skill-years">10</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 66.6667%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Docker</span><span data-v-11cf394b="" class="skill-years">8</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 53.3333%;"></span></span></div></div><div data-v-11cf394b="" class="skill-group"><h3 data-v-11cf394b="">Games &amp; real-time 3D</h3><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Three.js / WebGL</span><span data-v-11cf394b="" class="skill-years">6</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 40%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">GLSL shaders</span><span data-v-11cf394b="" class="skill-years">3</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 20%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Babylon.js</span><span data-v-11cf394b="" class="skill-years">1</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 6.66667%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">PixiJS</span><span data-v-11cf394b="" class="skill-years">1</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 6.66667%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">WebXR / A-Frame</span><span data-v-11cf394b="" class="skill-years">2</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 13.3333%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Rust + Bevy</span><span data-v-11cf394b="" class="skill-years">1</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 6.66667%;"></span></span></div></div><div data-v-11cf394b="" class="skill-group"><h3 data-v-11cf394b="">AI in the workflow</h3><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Claude Code</span><span data-v-11cf394b="" class="skill-years">1</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 6.66667%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">ChatGPT</span><span data-v-11cf394b="" class="skill-years">3</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 20%;"></span></span></div><div data-v-11cf394b="" class="skill"><span data-v-11cf394b="" class="skill-name">Tripo AI (3D)</span><span data-v-11cf394b="" class="skill-years">1</span><span data-v-11cf394b="" class="skill-bar"><span data-v-11cf394b="" style="width: 6.66667%;"></span></span></div></div></section><section data-v-11cf394b=""><h2 data-v-11cf394b="">Languages</h2><p data-v-11cf394b="" class="line"><strong data-v-11cf394b="">Romanian</strong> · native</p><p data-v-11cf394b="" class="line"><strong data-v-11cf394b="">Russian</strong> · native</p><p data-v-11cf394b="" class="line"><strong data-v-11cf394b="">English</strong> · B1, daily at work</p><p data-v-11cf394b="" class="line"><strong data-v-11cf394b="">Ukrainian</strong> · intermediate</p></section><section data-v-11cf394b=""><h2 data-v-11cf394b="">Education</h2><p data-v-11cf394b="" class="line"><strong data-v-11cf394b="">IT Engineer · Economic Cybernetics, Statistics and Informatics</strong><br data-v-11cf394b=""> Academy of Economic Studies of Moldova, 2007 – 2011</p></section></aside></div></article></div></main></div>
+  </body>
+</html>
