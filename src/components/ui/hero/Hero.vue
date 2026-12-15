@@ -74,7 +74,9 @@ const startJourney = () => {
 }
 
 .measure {
-  position: absolute;
+  position: fixed;
+  top: 0;
+  left: 0;
   visibility: hidden;
   white-space: nowrap;
   pointer-events: none;
