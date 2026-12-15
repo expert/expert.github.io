@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { PresentationScene } from "@/components/ui/presentation"
 import { useJourneyStore  } from "./stores/journey";
+import { useRoute } from "vue-router";
 
 const  { setStep } = useJourneyStore()
+const route = useRoute()
 const restartScene = () => {
   setStep(0)
   window.scrollTo({ top: 0 })
@@ -19,7 +21,7 @@ const triggerResize = () => {
 
 <template>
   <PresentationScene></PresentationScene>
-  <header class="site-header">
+  <header :class="['site-header', { solid: route.path.startsWith('/resume') }]">
     <RouterLink to="/" class="logo" @click="restartScene">
       <img src="/assets/images/logo-mark.png" alt="" width="107" height="132" />
       <span class="logo-text">
@@ -48,6 +50,10 @@ const triggerResize = () => {
   padding: 18px clamp(16px, 4vw, 48px);
   background: linear-gradient(rgb(2 4 13 / 0.7), transparent);
   color: #fff;
+}
+
+.site-header.solid {
+  background: #070d23;
 }
 
 .logo {
