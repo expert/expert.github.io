@@ -30,8 +30,8 @@ const projects = computed(() =>
 )
 
 const skillGroups = computed(() =>
-  DATA.skillGroups
-    .filter(group => (group.tracks as Track[]).includes(props.track))
+  profile.value.skills
+    .map(title => DATA.skillGroups.find(group => group.title === title)!)
     .map(group => ({
       title: group.title,
       skills: group.skills.map(skill => ({ name: skill.name, years: yearsOf(skill) })),
@@ -108,7 +108,7 @@ const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
             <div v-for="project in projects" :key="project.title" class="project">
               <div class="job-head">
                 <h3>{{ project.title }}</h3>
-                <a :href="project.href">{{ bare(project.href) }}</a>
+                <a v-if="project.href" :href="project.href">{{ bare(project.href) }}</a>
               </div>
               <p>{{ project.description }}</p>
               <p class="tech">{{ project.technologies.join(' · ') }}</p>
@@ -154,6 +154,9 @@ const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
 
 <style scoped>
 .cv {
+  --accent: #3b34c2;
+  --accent-soft: #eceafb;
+  --bar: linear-gradient(90deg, #3b34c2, #0ea5c6);
   position: relative;
   z-index: 10;
   min-height: 100dvh;
@@ -187,7 +190,7 @@ const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\
 
 .cv-download {
   margin-left: auto;
-  background: #c2410c;
+  background: var(--accent);
   color: #fff;
 }
 
@@ -235,7 +238,7 @@ h1 {
   margin: 2px 0 0;
   font-size: 13pt;
   font-weight: 600;
-  color: #c2410c;
+  color: var(--accent);
 }
 
 .stack {
@@ -273,7 +276,7 @@ h2 {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #c2410c;
+  color: var(--accent);
   break-after: avoid;
 }
 
@@ -317,7 +320,7 @@ h3 {
 }
 
 .job li::marker {
-  color: #c2410c;
+  color: var(--accent);
 }
 
 .earlier p,
@@ -364,15 +367,17 @@ h3 {
 
 .skill-bar {
   grid-column: 1 / -1;
-  height: 2px;
+  height: 3px;
   margin: 0.4mm 0 1.2mm;
-  background: #f1efec;
+  border-radius: 2px;
+  background: var(--accent-soft);
 }
 
 .skill-bar span {
   display: block;
   height: 100%;
-  background: #c2410c;
+  border-radius: 2px;
+  background: var(--bar);
 }
 
 .line {
