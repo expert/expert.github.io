@@ -17,7 +17,7 @@ export type SceneModel = {
 }
 
 // Load a glTF resource
-const loadModel = (url: string) => {
+const loadModel = (url: string, onProgress?: (loaded: number) => void) => {
   return new Promise((resolve, reject) => {
     loader.load(
       url,
@@ -33,8 +33,9 @@ const loadModel = (url: string) => {
       },
       // onProgress
       (xhr) => {
-        const progress = xhr.loaded / xhr.total * 100
-        // console.log(`${progress}% loaded`)
+        if (onProgress && xhr.lengthComputable) {
+          onProgress(xhr.loaded / xhr.total)
+        }
       },
       // onError
       (error) => {

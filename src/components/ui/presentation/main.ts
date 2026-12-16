@@ -16,6 +16,8 @@ import { initializeIsland, animateIsland } from './components/Island';
 import { useJourneyStore  } from '@/stores/journey';
 import router from '@/router';
 
+const DOWNLOAD = 0.8
+
 const registerComponent = <T>(init: () => T, animate: (component: T, time: number) => void) => {
 	const component = init();
 	return (time: number) => {
@@ -99,16 +101,23 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 
 	const devices = initializeDevices(world, journeyStore);
 
+	const loading = (from: number, to: number) => (loaded: number) => journeyStore.setLoaded(from + (to - from) * loaded)
+	const loaded = (value: number) => () => journeyStore.setLoaded(value)
+
 	const componentCity = registerComponent(
-		() => initializeCity(world)
+		() => initializeCity(world, loading(0, DOWNLOAD))
 			.then(city => Promise.all([
 				initializeOffice(city, camera, renderer.domElement, journeyStore),
 				initializeStudio(city)
-			]).then(() => bakeCity(city, renderer)))
+			]).then(loaded(0.86)).then(() => bakeCity(city, renderer)))
+			.then(loaded(0.92))
 			.then(() => devices)
 			.then(() => warmUp(composer, scene, camera, world))
 			.catch(error => console.error(error))
-			.finally(markReady),
+			.finally(() => {
+				markReady()
+				journeyStore.setLoaded(1)
+			}),
 		(_, time) => animateCity(time)
 	)
 

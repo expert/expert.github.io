@@ -16,7 +16,13 @@
       </span>
       <p class="text-white w-full max-w-2xl text-center py-6">{{ DATA.summary }}</p>
       <div class="actions">
-        <button class="btn btn-primary hidden sm:inline-flex" @click="startJourney">Explore my journey</button>
+        <button
+          class="btn btn-primary explore hidden sm:inline-flex"
+          :class="{ pending: waiting }"
+          :style="{ '--loaded': loaded }"
+          :aria-busy="waiting"
+          @click="startJourney"
+        >Explore my journey</button>
         <RouterLink class="btn btn-primary sm:hidden" to="/resume/">Show resume</RouterLink>
         <RouterLink class="btn btn-outline resume hidden sm:inline-flex" to="/resume/">Resume</RouterLink>
       </div>
@@ -25,9 +31,15 @@
         <span>or play my games</span>
         <ArrowUpRight class="arrow" :size="14" />
       </a>
-      <button class="scroll-cue" aria-label="Scroll to the journey" @click="startJourney">
-        <span class="mouse"><span class="wheel" /></span>
-        <span class="cue-text">Scroll to begin</span>
+      <button
+        class="scroll-cue"
+        :class="{ pending: waiting }"
+        :style="{ '--loaded': loaded }"
+        :aria-label="waiting ? `Loading the city, ${percent}%` : 'Scroll to the journey'"
+        @click="startJourney"
+      >
+        <span class="mouse"><span class="fill" /><span class="wheel" /></span>
+        <span class="cue-text">{{ waiting ? `Loading the city ${percent}%` : 'Scroll to begin' }}</span>
         <ChevronDown class="chevron" :size="18" />
       </button>
     </div>
@@ -88,10 +100,18 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', measure)
 })
 
+const props = defineProps<{ loading?: number | null }>()
+
+const waiting = computed(() => props.loading !== null && props.loading !== undefined)
+const loaded = computed(() => props.loading ?? 1)
+const percent = computed(() => Math.round(loaded.value * 100))
+
 const emit = defineEmits(['startJourney'])
 
 const startJourney = () => {
-  emit('startJourney')
+  if (!waiting.value) {
+    emit('startJourney')
+  }
 }
 </script>
 <style scoped>
@@ -205,14 +225,75 @@ const startJourney = () => {
   color: #67e8f9;
 }
 
+.scroll-cue.pending {
+  cursor: progress;
+  color: rgb(255 255 255 / 0.65);
+}
+
+.cue-text {
+  font-variant-numeric: tabular-nums;
+}
+
 .mouse {
+  position: relative;
   display: flex;
   justify-content: center;
   width: 24px;
   height: 36px;
   padding-top: 7px;
+  overflow: hidden;
   border: 2px solid currentColor;
   border-radius: 12px;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #67e8f9, #a5b4fc);
+  opacity: 0;
+  transform: scaleY(var(--loaded));
+  transform-origin: bottom;
+  transition: transform 0.4s ease, opacity 0.5s ease;
+}
+
+.pending .fill {
+  opacity: 0.55;
+}
+
+.pending .wheel,
+.pending .chevron {
+  opacity: 0;
+  animation: none;
+}
+
+.chevron {
+  transition: opacity 0.4s ease;
+}
+
+.explore {
+  position: relative;
+  overflow: hidden;
+}
+
+.explore::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.22);
+  transform: scaleX(var(--loaded));
+  transform-origin: left;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.4s ease, opacity 0.5s ease;
+}
+
+.explore.pending {
+  cursor: progress;
+  filter: saturate(0.6);
+}
+
+.explore.pending::after {
+  opacity: 1;
 }
 
 .wheel {

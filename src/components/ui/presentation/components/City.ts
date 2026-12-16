@@ -88,8 +88,8 @@ const turnSchool = (city: THREE.Object3D) => {
   }
 }
 
-const initializeCity = (world: THREE.Object3D) =>
-  loadModel('/assets/gltf/city.glb')
+const initializeCity = (world: THREE.Object3D, onProgress?: (loaded: number) => void) =>
+  loadModel('/assets/gltf/city.glb', onProgress)
     .then(model => {
       const { scene: city } = model as SceneModel
       world.add(city)

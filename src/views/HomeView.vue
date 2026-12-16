@@ -1,15 +1,15 @@
 <template>
-  <div ref="home" class="home relative z-10">
+  <div ref="home" class="home relative z-10" :class="{ waiting }">
     <section id="hero" data-step="0" class="screen hero-screen" :class="{ away: inCity }">
-      <Hero @start-journey="scrollTo('about')" />
+      <Hero :loading="waiting ? loaded : null" @start-journey="go('about')" />
     </section>
     <Journey />
-    <JourneyRail :sections="SECTIONS" :step="step" @go="index => scrollTo(SECTIONS[index].id)" />
+    <JourneyRail :sections="SECTIONS" :step="step" @go="index => go(SECTIONS[index].id)" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { Hero } from "@/components/ui/hero"
@@ -36,7 +36,9 @@ const phone = window.matchMedia('(max-width: 760px)')
 
 const home = useTemplateRef('home')
 const journeyStore = useJourneyStore()
-const { step, inCity } = storeToRefs(journeyStore)
+const { step, inCity, loaded, ready } = storeToRefs(journeyStore)
+const onPhoneScreen = ref(phone.matches)
+const waiting = computed(() => !ready.value && !onPhoneScreen.value)
 const route = useRoute()
 const router = useRouter()
 
@@ -62,6 +64,12 @@ const scrollTo = (id: string) => {
   }
   section.scrollIntoView({ behavior: 'smooth' })
   onScroll()
+}
+
+const go = (id: string) => {
+  if (!waiting.value) {
+    scrollTo(id)
+  }
 }
 
 const stepOf = (entry: IntersectionObserverEntry) => Number((entry.target as HTMLElement).dataset.step)
@@ -99,6 +107,7 @@ let lastWheel = 0
 let lockedUntil = 0
 
 const onPhone = () => {
+  onPhoneScreen.value = phone.matches
   if (phone.matches) {
     journeyStore.setStep(0)
   }
@@ -110,6 +119,9 @@ const onWheel = (event: WheelEvent) => {
     return
   }
   event.preventDefault()
+  if (waiting.value) {
+    return
+  }
   const now = performance.now()
   if (now < lockedUntil) {
     lockedUntil = Math.max(lockedUntil, now + QUIET)
@@ -143,13 +155,13 @@ const onKey = (event: KeyboardEvent) => {
     event.preventDefault()
     const next = SECTIONS[(heading ?? currentIndex()) + shift]
     if (next) {
-      scrollTo(next.id)
+      go(next.id)
     }
     return
   }
   const section = SECTIONS[Number(event.key)]
   if (section) {
-    scrollTo(section.id)
+    go(section.id)
   }
 }
 
@@ -248,6 +260,10 @@ gtm?.trackEvent({
 <style>
 html:has(.home) {
   scroll-snap-type: y mandatory;
+}
+
+html:has(.home.waiting) {
+  overflow: hidden;
 }
 
 @media (max-width: 760px) {

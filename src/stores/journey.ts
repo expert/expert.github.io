@@ -23,6 +23,11 @@ export const useJourneyStore = defineStore('journey', () => {
   const setInCity = function(value: boolean) {
     inCity.value = value
   }
+  const loaded = ref(0)
+  const ready = computed(() => loaded.value >= 1)
+  const setLoaded = function(value: number) {
+    loaded.value = Math.max(loaded.value, Math.min(value, 1))
+  }
 
-  return { step, name, doubleCount, setStep, media, setMedia, office, setOffice, inCity, setInCity }
+  return { step, name, doubleCount, setStep, media, setMedia, office, setOffice, inCity, setInCity, loaded, ready, setLoaded }
 })
