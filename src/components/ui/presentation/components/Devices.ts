@@ -143,6 +143,7 @@ const placeLaptop = (laptop: Device) => {
   laptop.model.scale.setScalar(LAPTOP_SIZE)
   laptop.model.rotation.y = facing(LAPTOP)
   laptop.model.position.copy(LAPTOP)
+  laptop.model.position.y += LAPTOP.y - new THREE.Box3().setFromObject(laptop.model).min.y
   return laptop.model
 }
 

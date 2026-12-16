@@ -37,7 +37,7 @@ const TRANSOM = 3
 const BAR = 0.12
 
 const SCALE = 2
-const DESK = new THREE.Vector3(23.22, ROOM.floor + 0.91 * SCALE, -146.97)
+const DESK = new THREE.Vector3(23.22, ROOM.floor + 0.915 * SCALE, -146.97)
 const POSTER_WIDTH = 2
 const POSTER_FRAME = 0.08
 const POSTERS = ['game-safari', 'game-final-space', 'game-zoo']
