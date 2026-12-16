@@ -150,21 +150,24 @@ const contacts = [
           <span class="copy-label">{{ copied ? 'Copied' : 'Copy' }}</span>
         </button>
       </div>
-      <div class="links">
+      <div class="links contact-links">
         <a v-for="contact in contacts" :key="contact.link.url" :href="contact.link.url" target="_blank" class="btn btn-sm btn-outline">
           <component :is="contact.icon" :size="16" />
           {{ contact.link.name }}
         </a>
       </div>
-      <div class="links">
-        <a href="/cv/Alexei-Cernobai-Game-Developer.pdf" download class="btn btn-sm btn-primary">
-          <Download :size="16" />
-          CV · Games
-        </a>
-        <a href="/cv/Alexei-Cernobai-Full-Stack.pdf" download class="btn btn-sm btn-primary">
-          <Download :size="16" />
-          CV · Full-stack
-        </a>
+      <div class="cv">
+        <p class="cv-title">Download my resume</p>
+        <div class="cv-buttons">
+          <a href="/cv/Alexei-Cernobai-Game-Developer.pdf" download class="btn btn-sm btn-primary">
+            <Download :size="16" />
+            CV · Games
+          </a>
+          <a href="/cv/Alexei-Cernobai-Full-Stack.pdf" download class="btn btn-sm btn-primary">
+            <Download :size="16" />
+            CV · Full-stack
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -484,6 +487,56 @@ h2 {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 16px;
+}
+
+.contact-links {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 6px;
+}
+
+.contact-links .btn {
+  gap: 6px;
+  padding-inline: 10px;
+  white-space: nowrap;
+}
+
+.cv {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  text-align: center;
+}
+
+.cv-title {
+  margin-bottom: 12px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #67e8f9;
+}
+
+.cv-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.cv-buttons .btn {
+  min-width: 150px;
+}
+
+@media (max-width: 760px) {
+  .contact-links {
+    display: flex;
+  }
+
+  .contact-links .btn,
+  .cv-buttons .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
 }
 
 .email {

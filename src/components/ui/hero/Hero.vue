@@ -2,7 +2,6 @@
   <div class="hero min-h222-screen items-start">
   <div class="hero-content flex-col lg:flex-row-reverse justify-items-start items-start">
     <div class="flex flex-col items-center">
-      <h2 class="text-white w-full text-center">{{ DATA.name }}</h2>
       <h1 class="text-white w-full text-center text-2xl md:text-5xl font-bold">
         I build
         <span class="slot" :style="{ width: slotWidth }">
