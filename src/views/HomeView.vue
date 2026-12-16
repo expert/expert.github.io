@@ -51,15 +51,35 @@ const goTo = (event: MouseEvent, id: string) => {
   scrollTo(id)
 }
 
-const scrollTo = (id: string) => {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+let heading: number | null = null
+let headingTimer = 0
+
+const onScroll = () => {
+  window.clearTimeout(headingTimer)
+  headingTimer = window.setTimeout(() => heading = null, QUIET)
 }
+
+const scrollTo = (id: string) => {
+  const section = document.getElementById(id)
+  if (!section) {
+    return
+  }
+  if (!phone.matches) {
+    heading = Number(section.dataset.step)
+    journeyStore.setStep(heading)
+  }
+  section.scrollIntoView({ behavior: 'smooth' })
+  onScroll()
+}
+
+const stepOf = (entry: IntersectionObserverEntry) => Number((entry.target as HTMLElement).dataset.step)
 
 const observer = new IntersectionObserver(
   entries => entries
     .filter(entry => entry.isIntersecting)
     .filter(() => !phone.matches)
-    .forEach(entry => journeyStore.setStep(Number((entry.target as HTMLElement).dataset.step))),
+    .filter(entry => heading === null || stepOf(entry) === heading)
+    .forEach(entry => journeyStore.setStep(stepOf(entry))),
   { rootMargin: '-50% 0px -50% 0px' }
 )
 
@@ -130,6 +150,7 @@ onMounted(() => {
   home.value?.querySelectorAll('[data-step]').forEach(section => observer.observe(section))
   window.addEventListener('keydown', onKey)
   window.addEventListener('wheel', onWheel, { passive: false })
+  document.addEventListener('scroll', onScroll, true)
   phone.addEventListener('change', onPhone)
 })
 
@@ -137,6 +158,7 @@ onBeforeUnmount(() => {
   observer.disconnect()
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('wheel', onWheel)
+  document.removeEventListener('scroll', onScroll, true)
   phone.removeEventListener('change', onPhone)
 })
 
