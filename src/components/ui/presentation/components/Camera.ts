@@ -8,7 +8,7 @@ import CameraData from '@/components/ui/presentation/data/camera.json'
 import { none } from '@/lib/functional/option';
 import { type StoreGeneric, storeToRefs } from 'pinia';
 import { watch } from 'vue';
-import { descent } from './Globe';
+import { descent, scaleAt, inWorld, fromWorld } from './Globe';
 
 type Point3D = {
   x: number,
@@ -185,19 +185,58 @@ const lerpHeading = (from: Heading, to: Heading, t: number): Heading => ({
   pitch: THREE.MathUtils.lerp(from.pitch, to.pitch, t)
 })
 
-const DIVE = new THREE.Vector3(0, 90, 0)
+const ZOOM = 0.85
+const GLIDE_ZOOM = 0.6
+const HOVER = new THREE.Vector3(25, 40, 0)
 
-const flightPath = (from: THREE.Vector3, to: THREE.Vector3, dive: boolean, through: THREE.Vector3[]) => {
+const flightPath = (from: THREE.Vector3, to: THREE.Vector3, through: THREE.Vector3[]) => {
   if (through.length) {
-    return new THREE.CatmullRomCurve3([from, ...(dive ? [DIVE] : []), ...through, to], false, 'centripetal')
+    return new THREE.CatmullRomCurve3([from, ...through, to], false, 'centripetal')
   }
-  const distance = from.distanceTo(to)
-  const apex = dive ? DIVE : from.clone().lerp(to, 0.5).add(new THREE.Vector3(0, distance * 0.3, 0))
+  const apex = from.clone().lerp(to, 0.5).add(new THREE.Vector3(0, from.distanceTo(to) * 0.3, 0))
   return new THREE.QuadraticBezierCurve3(from, apex, to)
 }
 
-const descentAt = (from: number, to: number, progress: number) => {
-  const t = to > from ? Math.min(1, progress / 0.85) : Math.max(0, (progress - 0.15) / 0.85)
+type Dive = {
+  from: THREE.Vector3
+  fromTarget: THREE.Vector3
+  to: THREE.Vector3
+  target: THREE.Vector3
+  through: THREE.Vector3[]
+  fromScale: number
+  toScale: number
+}
+
+const divePath = ({ from, fromTarget, to, target, through, fromScale, toScale }: Dive) => {
+  const inward = toScale > fromScale
+  const hover = through.length ? [through[inward ? 0 : through.length - 1].clone().add(HOVER)] : []
+  const anchors = inward ? [...hover, ...through, to] : [fromWorld(from, fromScale), ...through, ...hover]
+  const path = anchors.length > 1 ? new THREE.CatmullRomCurve3(anchors, false, 'centripetal') : undefined
+  const zoom = path ? GLIDE_ZOOM : ZOOM
+  const anchorAt = (progress: number) => {
+    const along = inward ? (progress - zoom) / (1 - zoom) : progress / (1 - zoom)
+    return path ? path.getPoint(THREE.MathUtils.clamp(along, 0, 1)) : anchors[0]
+  }
+  const focus = inward ? target : fromWorld(fromTarget, fromScale)
+  const startOffset = from.clone().sub(inWorld(anchorAt(0), fromScale))
+  const endOffset = to.clone().sub(inWorld(anchorAt(1), toScale))
+  const startLook = fromTarget.clone().sub(inWorld(focus, fromScale))
+  const endLook = target.clone().sub(inWorld(focus, toScale))
+
+  const place = (progress: number, scale: number, position: THREE.Vector3, look: THREE.Vector3) => {
+    position.copy(inWorld(anchorAt(progress), scale))
+      .addScaledVector(startOffset, (1 - progress) ** 3)
+      .addScaledVector(endOffset, progress ** 3)
+    look.copy(inWorld(focus, scale))
+      .addScaledVector(startLook, (1 - progress) ** 3)
+      .addScaledVector(endLook, progress ** 3)
+  }
+
+  return { place, zoom }
+}
+
+const descentAt = (from: number, to: number, progress: number, zoom = ZOOM) => {
+  const t = to > from ? Math.min(1, progress / zoom) : Math.max(0, (progress - 1 + zoom) / zoom)
   return THREE.MathUtils.lerp(from, to, t)
 }
 
@@ -223,7 +262,17 @@ const movementCamera: MovementCameraType = (camera, controls, cameraSteps) => {
     const fromDescent = descent.value
     const toDescent = step === 0 ? 0 : 1
     const through = [...waypoints(cameraSteps.value.getStep(current)).reverse(), ...waypoints(stepInfo)]
-    const path = flightPath(camera.position.clone(), destination, fromDescent !== toDescent, through)
+    const from = camera.position.clone()
+    const path = flightPath(from, destination, through)
+    const dive = fromDescent !== toDescent && divePath({
+      from,
+      fromTarget: controls.target.clone(),
+      to: destination,
+      target,
+      through,
+      fromScale: scaleAt(fromDescent),
+      toScale: scaleAt(toDescent)
+    })
     current = step
     const fromHeading = headingOf(camera.getWorldDirection(new THREE.Vector3()))
     const toHeading = headingOf(target.clone().sub(destination).normalize())
@@ -237,14 +286,18 @@ const movementCamera: MovementCameraType = (camera, controls, cameraSteps) => {
 
     flight = gsap.to(progress, {
       value: 1,
-      duration: flightDuration(path),
+      duration: dive ? THREE.MathUtils.clamp(from.distanceTo(destination) / 140, 1.8, 3.6) : flightDuration(path),
       ease: 'power2.inOut',
       onUpdate: () => {
-        path.getPoint(progress.value, camera.position)
-        lookPoint.copy(camera.position).add(directionOf(lerpHeading(fromHeading, toHeading, progress.value)))
+        descent.value = descentAt(fromDescent, toDescent, progress.value, dive ? dive.zoom : ZOOM)
+        if (dive) {
+          dive.place(progress.value, scaleAt(descent.value), camera.position, lookPoint)
+        } else {
+          path.getPoint(progress.value, camera.position)
+          lookPoint.copy(camera.position).add(directionOf(lerpHeading(fromHeading, toHeading, progress.value)))
+        }
         camera.lookAt(lookPoint)
         camera.fov = THREE.MathUtils.lerp(fromFov, toFov, progress.value)
-        descent.value = descentAt(fromDescent, toDescent, progress.value)
         camera.updateProjectionMatrix()
       },
       onComplete: () => {

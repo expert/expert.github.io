@@ -11,6 +11,11 @@ const SINK = 2
 const WORLD_FROM = 0.12
 const UP = new THREE.Vector3(0, 1, 0)
 
+export const PIVOT = new THREE.Vector3(150, 0, -122)
+export const scaleAt = (value: number) => HERO_SCALE ** (1 - value)
+export const inWorld = (point: THREE.Vector3, scale: number) => point.clone().sub(PIVOT).multiplyScalar(scale).add(PIVOT)
+export const fromWorld = (point: THREE.Vector3, scale: number) => point.clone().sub(PIVOT).divideScalar(scale).add(PIVOT)
+
 const toSurface = (lat: number, lon: number, radius = RADIUS) => {
   const phi = THREE.MathUtils.degToRad(90 - lat)
   const theta = THREE.MathUtils.degToRad(lon + 180)
@@ -140,6 +145,7 @@ export const initializeGlobe = (scene: THREE.Scene, world: THREE.Object3D) => {
   globe.add(ocean, land, atmosphere)
 
   const { pin, ring } = Pin()
+  pin.position.copy(PIVOT)
   scene.add(globe, pin)
 
   const align = new THREE.Quaternion().setFromUnitVectors(toSurface(CHISINAU.lat, CHISINAU.lon).normalize(), UP)
@@ -168,13 +174,14 @@ export const animateGlobe = (
   time: number
 ) => {
   const seconds = time / 1000
-  const scale = HERO_SCALE ** (1 - descent.value)
+  const scale = scaleAt(descent.value)
   world.scale.setScalar(scale)
+  world.position.copy(PIVOT).multiplyScalar(1 - scale)
   world.visible = descent.value > WORLD_FROM
 
   const growth = scale / HERO_SCALE
   globe.scale.setScalar(growth)
-  globe.position.set(0, -(RADIUS * growth + SINK * scale), 0)
+  globe.position.set(PIVOT.x, -(RADIUS * growth + SINK * scale), PIVOT.z)
   globe.quaternion.copy(spin.setFromAxisAngle(UP, Math.sin(seconds * 0.15) * SWAY)).multiply(align)
   globe.visible = descent.value < 0.9
 
