@@ -19,6 +19,10 @@ const LAMP_HALO_SIZE = 4.5
 const SCHOOL_SIGN = new THREE.Color(0xffd27a).multiplyScalar(0.95)
 const SCHOOL_LETTERS = new THREE.Box3(new THREE.Vector3(7, 18.3, -5.5), new THREE.Vector3(8, 21.7, 5.5))
 const WINDOWS_LIT = 0.7
+const GLASS = { roughness: 0.12, metalness: 0.35 }
+const MATTE = 0.85
+const GRASS = 1
+const SHEEN = 0.55
 const LAMP_POOL_RADIUS = 9
 const PANE_GAP = 2
 
@@ -40,6 +44,26 @@ const readPixels = (image: CanvasImageSource & { width: number, height: number }
 
 const matches = (data: Uint8ClampedArray, offset: number, colors: Rgb[]) =>
   colors.some(color => color.every((channel, i) => Math.abs(data[offset + i] - channel) < 14))
+
+const isGreen = (data: Uint8ClampedArray, offset: number) =>
+  data[offset + 1] > data[offset] + 12 && data[offset + 1] > data[offset + 2] + 12
+
+const surfaceMap = (atlas: Pixels, windows: Rgb[]) => {
+  const surface = new Uint8Array(atlas.data.length)
+  for (let offset = 0; offset < surface.length; offset += 4) {
+    const isGlass = matches(atlas.data, offset, windows)
+    const isGrass = isGreen(atlas.data, offset)
+    surface[offset] = isGlass || isGrass ? 0 : 255
+    surface[offset + 1] = 255 * (isGlass ? GLASS.roughness : isGrass ? GRASS : MATTE)
+    surface[offset + 2] = isGlass ? 255 * GLASS.metalness : 0
+    surface[offset + 3] = 255
+  }
+  const texture = new THREE.DataTexture(surface, atlas.width, atlas.height)
+  texture.magFilter = THREE.NearestFilter
+  texture.minFilter = THREE.NearestFilter
+  texture.needsUpdate = true
+  return texture
+}
 
 const glowMask = (atlas: Pixels, windows: Rgb[], signs: Rgb[]): GlowMask => {
   const mask = new Uint8Array(atlas.data.length)
@@ -126,11 +150,16 @@ const assignWindowSeeds = (geometry: THREE.BufferGeometry, isWindow: UvTest) => 
   geometry.setAttribute('glowSeed', new THREE.BufferAttribute(seeds, 1))
 }
 
-const glowMaterial = (source: THREE.MeshStandardMaterial, mask: GlowMask, signColor: THREE.Color) => {
+const glowMaterial = (source: THREE.MeshStandardMaterial, mask: GlowMask, signColor: THREE.Color, surface: THREE.Texture) => {
   const material = source.clone()
   material.emissive.set(0xffffff)
   material.emissiveMap = mask.texture
+  material.roughness = 1
+  material.metalness = 1
+  material.roughnessMap = surface
+  material.metalnessMap = surface
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.sheen = { value: SHEEN }
     shader.uniforms.windowWarm = { value: WINDOW_WARM }
     shader.uniforms.windowCool = { value: WINDOW_COOL }
     shader.uniforms.windowsLit = { value: WINDOWS_LIT }
@@ -139,9 +168,11 @@ const glowMaterial = (source: THREE.MeshStandardMaterial, mask: GlowMask, signCo
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 attribute float glowSeed;
-varying float vGlowSeed;`)
+varying float vGlowSeed;
+varying float vUp;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-vGlowSeed = glowSeed;`)
+vGlowSeed = glowSeed;
+vUp = normalize(mat3(modelMatrix) * objectNormal).y;`)
 
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
@@ -149,7 +180,12 @@ uniform vec3 windowWarm;
 uniform vec3 windowCool;
 uniform vec3 signColor;
 uniform float windowsLit;
-varying float vGlowSeed;`)
+uniform float sheen;
+varying float vGlowSeed;
+varying float vUp;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+float shiny = texture2D(roughnessMap, vRoughnessMapUv).r * smoothstep(0.7, 0.95, vUp);
+roughnessFactor = mix(roughnessFactor, sheen, shiny);`)
       .replace('#include <emissivemap_fragment>', `vec4 glowMask = texture2D(emissiveMap, vEmissiveMapUv);
 float lit = step(1.0 - windowsLit, vGlowSeed);
 vec3 windowColor = mix(windowWarm, windowCool, step(0.88, fract(vGlowSeed * 7.31)));
@@ -242,10 +278,11 @@ const lightUpCity = (city: THREE.Object3D, scene: THREE.Object3D) => {
   const windows = glowMask(atlas, WINDOW_COLORS, [])
   const hospital = glowMask(atlas, WINDOW_COLORS, HOSPITAL_CROSS_COLORS)
   const lamps = glowMask(atlas, [], LAMP_COLORS)
+  const surface = surfaceMap(atlas, WINDOW_COLORS)
 
-  const buildingMaterial = glowMaterial(source, windows, new THREE.Color(0x000000))
-  const hospitalMaterial = glowMaterial(source, hospital, HOSPITAL_CROSS)
-  const lampMaterial = glowMaterial(source, lamps, LAMP)
+  const buildingMaterial = glowMaterial(source, windows, new THREE.Color(0x000000), surface)
+  const hospitalMaterial = glowMaterial(source, hospital, HOSPITAL_CROSS, surface)
+  const lampMaterial = glowMaterial(source, lamps, LAMP, surface)
   const lampPositions: THREE.Vector3[] = []
 
   meshes
