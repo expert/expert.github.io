@@ -11,6 +11,7 @@ type Sign = {
   href: string
   mesh: THREE.Mesh
   face: THREE.MeshBasicMaterial
+  side: THREE.MeshBasicMaterial
   halo: THREE.MeshBasicMaterial
   glow: { value: number }
 }
@@ -19,7 +20,6 @@ type Parts = {
   plate: THREE.BufferGeometry
   backlight: THREE.BufferGeometry
   glow: THREE.Texture
-  edge: THREE.Material
 }
 
 const WALL = { x: 28.5, z: -140.31 }
@@ -45,7 +45,7 @@ const NAME_MIN = 40
 const LINE_HEIGHT = 1.08
 const PLATE = '#f5f2ec'
 const INK = '#1e2a4a'
-const EDGE = 0x1a1d29
+const SIDE = new THREE.Color(PLATE).multiplyScalar(0.82)
 const ANISOTROPY = 8
 
 const CORNER = RADIUS * SIGN_WIDTH / TEXTURE_WIDTH
@@ -201,7 +201,9 @@ const glowTexture = () => {
 }
 
 const paint = (sign: Sign, floor: number) => {
-  sign.face.color.setScalar(THREE.MathUtils.lerp(DIM, LIT, sign.glow.value))
+  const level = THREE.MathUtils.lerp(DIM, LIT, sign.glow.value)
+  sign.face.color.setScalar(level)
+  sign.side.color.copy(SIDE).multiplyScalar(level)
   sign.halo.opacity = sign.glow.value
   sign.mesh.position.set(WALL.x, floor, WALL.z + SIGN_DEPTH / 2 + PULL * sign.glow.value)
 }
@@ -209,7 +211,8 @@ const paint = (sign: Sign, floor: number) => {
 const createSign = async (work: Work, floor: number, parts: Parts): Promise<Sign> => {
   const logo = trimmedLogo(await loadImage(work.logoUrl))
   const face = new THREE.MeshBasicMaterial({ map: signTexture(logo, work.company), color: DIM })
-  const mesh = new THREE.Mesh(parts.plate, [face, parts.edge])
+  const side = new THREE.MeshBasicMaterial({ color: SIDE })
+  const mesh = new THREE.Mesh(parts.plate, [face, side])
   const halo = new THREE.MeshBasicMaterial({
     map: parts.glow,
     color: GLOW_COLOR,
@@ -222,7 +225,7 @@ const createSign = async (work: Work, floor: number, parts: Parts): Promise<Sign
   backlight.position.z = -SIGN_DEPTH / 2 - 0.02
   mesh.add(backlight)
   mesh.name = `SIGN_${work.company}`
-  const sign = { company: work.company, href: work.href, mesh, face, halo, glow: { value: 0 } }
+  const sign = { company: work.company, href: work.href, mesh, face, side, halo, glow: { value: 0 } }
   paint(sign, floor)
   return sign
 }
@@ -240,8 +243,7 @@ const initializeOffice = async (
   const parts = {
     plate: plateGeometry(),
     backlight: new THREE.PlaneGeometry(SIGN_WIDTH + GLOW * 2, SIGN_HEIGHT + GLOW * 2),
-    glow: glowTexture(),
-    edge: new THREE.MeshStandardMaterial({ color: EDGE })
+    glow: glowTexture()
   }
   const works = [...DATA.work].filter(work => work.logoUrl).sort(byTenure)
   const signs = await Promise.all(works.map((work, i) => createSign(work, FLOORS[i], parts)))
