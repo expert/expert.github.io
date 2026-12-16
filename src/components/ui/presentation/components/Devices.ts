@@ -193,9 +193,9 @@ export const initializeDevices = (world: THREE.Object3D, store: StoreGeneric) =>
       return
     }
     const device = next.aspect < 1 ? phone : laptop
-    const other = device === laptop ? phone : laptop
-    other.video?.pause()
-    device.video?.pause()
+    if (device.video !== next.video) {
+      device.video?.pause()
+    }
     device.video = next.video
     device.video?.play()
     switchOn(device, next)
