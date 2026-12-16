@@ -14,7 +14,7 @@ const turnSchool = (city: THREE.Object3D) => {
   }
 }
 
-const initializeCity = (world: THREE.Object3D) => {
+const initializeCity = (world: THREE.Object3D) =>
   loadModel('/assets/gltf/city.glb')
     .then(model => {
       const { scene: city } = model as SceneModel
@@ -22,9 +22,8 @@ const initializeCity = (world: THREE.Object3D) => {
       turnSchool(city)
       lightUpCity(city, world)
       initializeTraffic(city)
+      return city
     })
-    .catch(error => console.error(error))
-}
 
 const animateCity = (time: number) => {
   animateTraffic(time)

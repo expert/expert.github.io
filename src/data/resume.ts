@@ -201,7 +201,7 @@ export const DATA = {
       badges: ["React", "Next.js", "TypeScript", "AWS", "Stripe"],
       location: "Remote",
       title: "React Developer",
-      logoUrl: "",
+      logoUrl: "/assets/images/7code.svg",
       start: "2024",
       end: "2025",
       description:

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { BriefcaseBusiness, Check, Copy, Download, Gamepad2, Github, Linkedin, Mail } from "lucide-vue-next";
 import { DATA, yearsOf } from '@/data/resume.ts';
 import { emphasize } from "@/lib/utils";
@@ -23,6 +23,14 @@ const skillColumns = SKILL_COLUMNS.map(column => ({
 const aiTools = DATA.skillGroups.find(group => group.title === "AI in the workflow")!.skills.map(skill => skill.name)
 
 const journeyStore = useJourneyStore()
+
+const offices: Record<string, HTMLElement> = {}
+
+watch(() => journeyStore.office, company => {
+  if (company) {
+    offices[company]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
+})
 
 const selected = ref(DATA.projects[0].title)
 
@@ -89,7 +97,14 @@ const contacts = [
       <h2>{{ DATA.section.work.headline }}</h2>
       <div class="scroller">
         <ol class="career">
-          <li v-for="work in DATA.work" :key="work.company" :class="{ now: !work.end, early: Number(work.start) < 2016 }">
+          <li
+            v-for="work in DATA.work"
+            :key="work.company"
+            :ref="item => offices[work.company] = item as HTMLElement"
+            :class="{ now: !work.end, early: Number(work.start) < 2016, lit: journeyStore.office === work.company }"
+            @mouseenter="journeyStore.setOffice(work.company)"
+            @mouseleave="journeyStore.setOffice(null)"
+          >
             <span class="when">{{ work.start }} – {{ work.end ?? 'now' }}</span>
             <div>
               <h3>
@@ -382,6 +397,16 @@ h2 {
 .career li.now::before {
   background: #67e8f9;
   box-shadow: 0 0 0 4px rgb(103 232 249 / 0.2);
+}
+
+.career li.lit::before {
+  background: #67e8f9;
+  box-shadow: 0 0 0 4px rgb(103 232 249 / 0.2);
+}
+
+.career li.lit h3,
+.career li.lit h3 a {
+  color: #67e8f9;
 }
 
 .when {

@@ -8,6 +8,7 @@ export const useJourneyStore = defineStore('journey', () => {
   const step = ref(0)
   const name = ref('Alexei')
   const media = ref('/assets/videos/safari-rally.mp4')
+  const office = ref<string | null>(null)
   const doubleCount = computed(() => step.value * 2)
   const setStep = function (s: number) {
     step.value = s
@@ -15,6 +16,9 @@ export const useJourneyStore = defineStore('journey', () => {
   const setMedia = function(url: string) {
     media.value = url
   }
+  const setOffice = function(company: string | null) {
+    office.value = company
+  }
 
-  return { step, name, doubleCount, setStep, media, setMedia }
+  return { step, name, doubleCount, setStep, media, setMedia, office, setOffice }
 })
