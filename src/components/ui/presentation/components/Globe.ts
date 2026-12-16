@@ -57,7 +57,7 @@ const rimMaterial = ({ color, base = 0x000000, power, side, additive, inner = fa
     varying vec3 vNormal;
     varying vec3 vView;
     void main() {
-      float facing = abs(dot(normalize(vNormal), normalize(vView)));
+      float facing = min(abs(dot(normalize(vNormal), normalize(vView))), 1.0);
       float rim = ${inner ? 'pow(clamp(facing * 2.2, 0.0, 1.0), power) * 0.9' : 'pow(1.0 - facing, power)'};
       gl_FragColor = vec4(mix(base, color, rim), ${additive ? 'rim' : '1.0'} * opacity);
       #include <colorspace_fragment>
