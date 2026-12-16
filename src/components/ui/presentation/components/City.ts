@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { loadModel, type SceneModel } from '../Loader'
 import { lightUpCity, animateCityLights } from './CityLights'
 import { initializeTraffic, animateTraffic } from './Traffic'
-import { bakeCityShade } from './Lightmap'
+import { bakeCityShade, paintCityLight } from './Lightmap'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const SCHOOL_TURN = -0.5
@@ -75,6 +75,7 @@ const mergeCity = (city: THREE.Object3D) => {
 
 const bakeCity = (city: THREE.Object3D, renderer: THREE.WebGLRenderer) => {
   bakeCityShade(renderer, city)
+  paintCityLight(renderer)
   mergeCity(city)
   renderer.shadowMap.needsUpdate = true
 }

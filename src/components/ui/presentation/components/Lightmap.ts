@@ -7,7 +7,8 @@ type Glow = {
 }
 
 const BOUNDS = { x: -315, z: -216, size: 540 }
-const LIGHT_SIZE = 512
+const LIGHT_SIZE = 1024
+const LIGHT_FALLOFF = 3
 const LIGHT_STRENGTH = 10
 const LIGHT_REACH = new THREE.Vector2(3, 12)
 const SHADE_SIZE = 1024
@@ -18,19 +19,41 @@ const SHADE_PASSES = 2
 const SHADE_STRENGTH = 0.65
 const SHADE_RANGE = 9
 
-const canvas = document.createElement('canvas')
-canvas.width = LIGHT_SIZE
-canvas.height = LIGHT_SIZE
-const context = canvas.getContext('2d')!
-const lightTexture = new THREE.CanvasTexture(canvas)
-lightTexture.colorSpace = THREE.SRGBColorSpace
+const lightTarget = new THREE.WebGLRenderTarget(LIGHT_SIZE, LIGHT_SIZE, { type: THREE.HalfFloatType, depthBuffer: false })
+const lightCamera = new THREE.OrthographicCamera(BOUNDS.x, BOUNDS.x + BOUNDS.size, -BOUNDS.z, -BOUNDS.z - BOUNDS.size, -1, 1)
+const lightScene = new THREE.Scene()
+const glowQuad = new THREE.PlaneGeometry(2, 2)
+const glowMaterial = new THREE.ShaderMaterial({
+  uniforms: {
+    falloff: { value: LIGHT_FALLOFF }
+  },
+  vertexShader: `varying vec2 vSpot;
+varying vec3 vTint;
+void main() {
+  vSpot = position.xy;
+  vTint = instanceColor;
+  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+}`,
+  fragmentShader: `uniform float falloff;
+varying vec2 vSpot;
+varying vec3 vTint;
+void main() {
+  gl_FragColor = vec4(vTint * pow(max(1.0 - length(vSpot), 0.0), falloff), 1.0);
+}`,
+  blending: THREE.AdditiveBlending,
+  depthTest: false,
+  depthWrite: false
+})
+const placed = new THREE.Matrix4()
+let glowMesh: THREE.InstancedMesh | undefined
+let painter: THREE.WebGLRenderer | undefined
 
 const lamps: Glow[] = []
 const signals: Glow[] = []
 const windows: Glow[] = []
 
 const cityUniforms = {
-  cityLight: { value: lightTexture as THREE.Texture },
+  cityLight: { value: lightTarget.texture as THREE.Texture },
   cityShade: { value: new THREE.DataTexture(new Uint8Array(1), 1, 1, THREE.RedFormat) as THREE.Texture },
   cityInverse: { value: new THREE.Matrix4() },
   cityBounds: { value: new THREE.Vector3(BOUNDS.x, BOUNDS.z + BOUNDS.size, BOUNDS.size) },
@@ -42,30 +65,45 @@ const cityUniforms = {
 }
 cityUniforms.cityShade.value.needsUpdate = true
 
-const toCanvas = (value: number, from: number) => (value - from) / BOUNDS.size * LIGHT_SIZE
-
-const paintGlow = ({ position, color, radius }: Glow) => {
-  const x = toCanvas(position.x, BOUNDS.x)
-  const y = toCanvas(position.z, BOUNDS.z)
-  const gradient = context.createRadialGradient(x, y, 0, x, y, radius / BOUNDS.size * LIGHT_SIZE)
-  const tint = color.clone().convertLinearToSRGB().toArray().map(channel => Math.round(255 * THREE.MathUtils.clamp(channel, 0, 1)))
-  const style = (alpha: number) => `rgba(${tint.join(', ')}, ${alpha})`
-  gradient.addColorStop(0, style(1))
-  gradient.addColorStop(0.4, style(0.4))
-  gradient.addColorStop(1, style(0))
-  context.fillStyle = gradient
-  context.fillRect(0, 0, LIGHT_SIZE, LIGHT_SIZE)
+const glowsFor = (count: number) => {
+  if (!glowMesh || glowMesh.instanceMatrix.count < count) {
+    glowMesh?.removeFromParent()
+    glowMesh?.dispose()
+    glowMesh = new THREE.InstancedMesh(glowQuad, glowMaterial, count)
+    glowMesh.frustumCulled = false
+    lightScene.add(glowMesh)
+  }
+  return glowMesh
 }
 
-const paintCityLight = () => {
-  context.globalCompositeOperation = 'source-over'
-  context.fillStyle = '#000'
-  context.fillRect(0, 0, LIGHT_SIZE, LIGHT_SIZE)
-  context.globalCompositeOperation = 'lighter'
-  lamps.forEach(paintGlow)
-  signals.filter(({ color }) => color.getHex() > 0).forEach(paintGlow)
-  windows.filter(({ color }) => color.getHex() > 0).forEach(paintGlow)
-  lightTexture.needsUpdate = true
+const paintCityLight = (renderer = painter) => {
+  painter = renderer
+  if (!renderer) {
+    return
+  }
+  const shining = [...lamps, ...signals, ...windows].filter(({ color }) => color.getHex() > 0)
+  const glows = glowsFor(lamps.length + signals.length + windows.length)
+  shining.forEach(({ position, color, radius }, i) => {
+    glows.setMatrixAt(i, placed.makeScale(radius, radius, 1).setPosition(position.x, -position.z, 0))
+    glows.setColorAt(i, color)
+  })
+  glows.count = shining.length
+  glows.instanceMatrix.needsUpdate = true
+  if (glows.instanceColor) {
+    glows.instanceColor.needsUpdate = true
+  }
+
+  const target = renderer.getRenderTarget()
+  const clearColor = renderer.getClearColor(new THREE.Color())
+  const clearAlpha = renderer.getClearAlpha()
+  const shadows = renderer.shadowMap.needsUpdate
+  renderer.setRenderTarget(lightTarget)
+  renderer.setClearColor(0x000000, 1)
+  renderer.clear()
+  renderer.render(lightScene, lightCamera)
+  renderer.setRenderTarget(target)
+  renderer.setClearColor(clearColor, clearAlpha)
+  renderer.shadowMap.needsUpdate = shadows
 }
 
 const followCity = (city: THREE.Object3D) => () => {

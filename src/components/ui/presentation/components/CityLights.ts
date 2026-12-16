@@ -6,7 +6,7 @@ type Pixels = { data: Uint8ClampedArray, width: number, height: number }
 type UvTest = (u: number, v: number) => boolean
 type GlowMask = { texture: THREE.Texture, isWindow: UvTest, isSign: UvTest }
 type Pane = { seed: number, center: THREE.Vector3, normal: THREE.Vector3 }
-type Spill = { seed: number, lit: boolean, glow: Glow }
+type Spill = { seed: number, strength: number, lit: boolean, glow: Glow }
 
 const WINDOW_COLORS: Rgb[] = [[0x4c, 0x87, 0xc9], [0x26, 0x64, 0xac]]
 const HOSPITAL_CROSS_COLORS: Rgb[] = [[0xc6, 0x00, 0x00]]
@@ -27,9 +27,10 @@ const GRASS = 1
 const SHEEN = 0.55
 const PANE_GAP = 2
 const WINDOW_PERIOD = 45
-const WINDOW_SPILL = 0.45
-const WINDOW_SPILL_REACH = 4.5
-const WINDOW_SPILL_AHEAD = 1.8
+const WINDOW_SPILL = 0.4
+const WINDOW_SPILL_REACH = 6
+const WINDOW_SPILL_AHEAD = 0.6
+const WINDOW_SPILL_FADE = 0.6
 const WINDOW_SPILL_HEIGHT = 10
 const WINDOW_CHECK = 0.5
 
@@ -215,7 +216,7 @@ const Spill = ({ seed, center, normal }: Pane, toCity: THREE.Matrix4): Spill | u
   facing.setY(0).normalize()
   const glow = { position: position.addScaledVector(facing, WINDOW_SPILL_AHEAD), color: new THREE.Color(0x000000), radius: WINDOW_SPILL_REACH }
   windowGlows.push(glow)
-  return { seed, lit: false, glow }
+  return { seed, strength: 1 - glow.position.y / WINDOW_SPILL_HEIGHT * WINDOW_SPILL_FADE, lit: false, glow }
 }
 
 const glowMaterial = (source: THREE.MeshStandardMaterial, mask: GlowMask, signColor: THREE.Color, surface: THREE.Texture) => {
@@ -366,7 +367,7 @@ const animateCityLights = (time: number) => {
     const lit = isWindowLit(spill.seed, seconds)
     if (lit !== spill.lit) {
       spill.lit = lit
-      spill.glow.color.copy(lit ? windowColor(spill.seed) : new THREE.Color(0x000000))
+      spill.glow.color.copy(lit ? windowColor(spill.seed).multiplyScalar(spill.strength) : new THREE.Color(0x000000))
       changed = true
     }
   }
