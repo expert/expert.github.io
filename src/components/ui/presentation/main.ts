@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-// import Stats from 'three/addons/libs/stats.module.js';
+import Stats from 'three/addons/libs/stats.module.js';
 // import { GUI } from 'three/addons/libs/lil-gui.module.min.js';
 import { Ref } from 'vue';
 import { initializeGlobe, animateGlobe } from './components/Globe';
-import { initializeCity, animateCity } from './components/City';
+import { initializeCity, animateCity, bakeCity } from './components/City';
 import { initializeHome, animateHome } from './components/Home';
 import { initializeNight, animateNight } from './components/Night';
 import { createComposer } from './components/PostProcessing';
@@ -40,7 +40,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 	const getSize = windowSize()
 
 	const renderer = new THREE.WebGLRenderer({ antialias: true });
-	renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+	renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 	if(getSize) {
 		setTimeout(onWindowResize, 100)
 	}
@@ -95,7 +95,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 			.then(city => Promise.all([
 				initializeOffice(city, camera, renderer.domElement, journeyStore),
 				initializeStudio(city)
-			]))
+			]).then(() => bakeCity(city, renderer)))
 			.catch(error => console.error(error)),
 		(_, time) => animateCity(time)
 	)
@@ -112,9 +112,16 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 
 	initializeDevices(world, journeyStore)
 
+	const stats = import.meta.env.DEV ? new Stats() : undefined;
+	if (stats) {
+		stats.dom.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999';
+		document.body.appendChild(stats.dom);
+	}
+
 	let drawn = false
 
 	function animate(time: number) {
+		stats?.update()
 		componentNight(time)
 		cameraComponent(time)
 		componentGlobe(time)

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { Halo } from './Glow'
+import { lamps, paintCityLight, followCity, lightUpShader } from './Lightmap'
 
 type Rgb = [number, number, number]
 type Pixels = { data: Uint8ClampedArray, width: number, height: number }
@@ -16,6 +17,8 @@ const HOSPITAL_CROSS = new THREE.Color(0xff3b30).multiplyScalar(1.15)
 const LAMP = new THREE.Color(0xffd08a).multiplyScalar(1.3)
 const LAMP_HALO = 0xffc070
 const LAMP_HALO_SIZE = 4.5
+const LAMP_LIGHT = new THREE.Color(0xffb866)
+const LAMP_REACH = 15
 const SCHOOL_SIGN = new THREE.Color(0xffd27a).multiplyScalar(0.95)
 const SCHOOL_LETTERS = new THREE.Box3(new THREE.Vector3(7, 18.3, -5.5), new THREE.Vector3(8, 21.7, 5.5))
 const WINDOWS_LIT = 0.7
@@ -23,7 +26,6 @@ const GLASS = { roughness: 0.12, metalness: 0.35 }
 const MATTE = 0.85
 const GRASS = 1
 const SHEEN = 0.55
-const LAMP_POOL_RADIUS = 9
 const PANE_GAP = 2
 
 const isVehicle = (mesh: THREE.Object3D) => /WHEEL|^BODY|^Body/.test(mesh.name)
@@ -159,6 +161,7 @@ const glowMaterial = (source: THREE.MeshStandardMaterial, mask: GlowMask, signCo
   material.roughnessMap = surface
   material.metalnessMap = surface
   material.onBeforeCompile = (shader) => {
+    lightUpShader(shader)
     shader.uniforms.sheen = { value: SHEEN }
     shader.uniforms.windowWarm = { value: WINDOW_WARM }
     shader.uniforms.windowCool = { value: WINDOW_COOL }
@@ -168,11 +171,9 @@ const glowMaterial = (source: THREE.MeshStandardMaterial, mask: GlowMask, signCo
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 attribute float glowSeed;
-varying float vGlowSeed;
-varying float vUp;`)
+varying float vGlowSeed;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-vGlowSeed = glowSeed;
-vUp = normalize(mat3(modelMatrix) * objectNormal).y;`)
+vGlowSeed = glowSeed;`)
 
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
@@ -181,10 +182,9 @@ uniform vec3 windowCool;
 uniform vec3 signColor;
 uniform float windowsLit;
 uniform float sheen;
-varying float vGlowSeed;
-varying float vUp;`)
+varying float vGlowSeed;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-float shiny = texture2D(roughnessMap, vRoughnessMapUv).r * smoothstep(0.7, 0.95, vUp);
+float shiny = texture2D(roughnessMap, vRoughnessMapUv).r * smoothstep(0.7, 0.95, vCityUp);
 roughnessFactor = mix(roughnessFactor, sheen, shiny);`)
       .replace('#include <emissivemap_fragment>', `vec4 glowMask = texture2D(emissiveMap, vEmissiveMapUv);
 float lit = step(1.0 - windowsLit, vGlowSeed);
@@ -209,36 +209,6 @@ const glowCenter = (mesh: THREE.Mesh, isGlowing: UvTest) => {
   return center.divideScalar(Math.max(count, 1)).applyMatrix4(mesh.matrixWorld)
 }
 
-const lampPoolTexture = () => {
-  const size = 128
-  const canvas = document.createElement('canvas')
-  canvas.width = size
-  canvas.height = size
-  const context = canvas.getContext('2d')!
-  const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
-  gradient.addColorStop(0, 'rgba(255, 255, 255, 1)')
-  gradient.addColorStop(0.45, 'rgba(255, 255, 255, 0.35)')
-  gradient.addColorStop(1, 'rgba(255, 255, 255, 0)')
-  context.fillStyle = gradient
-  context.fillRect(0, 0, size, size)
-  return new THREE.CanvasTexture(canvas)
-}
-
-const LampPools = (positions: THREE.Vector3[]) => {
-  const geometry = new THREE.PlaneGeometry(LAMP_POOL_RADIUS * 2, LAMP_POOL_RADIUS * 2).rotateX(-Math.PI / 2)
-  const material = new THREE.MeshBasicMaterial({
-    map: lampPoolTexture(),
-    color: new THREE.Color(0xffc477).multiplyScalar(0.45),
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending
-  })
-  const pools = new THREE.InstancedMesh(geometry, material, positions.length)
-  const matrix = new THREE.Matrix4()
-  positions.forEach(({ x, z }, i) => pools.setMatrixAt(i, matrix.makeTranslation(x, 0.15, z)))
-  return pools
-}
-
 const SchoolSign = (school: THREE.Mesh) => {
   const source = school.geometry.toNonIndexed()
   const position = source.getAttribute('position')
@@ -258,13 +228,13 @@ const SchoolSign = (school: THREE.Mesh) => {
   return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: SCHOOL_SIGN }))
 }
 
-const HospitalLight = (hospital: THREE.Mesh, cross: GlowMask) => {
+const HospitalLight = (hospital: THREE.Mesh, cross: GlowMask, city: THREE.Object3D) => {
   const light = new THREE.PointLight(0xff3030, 420, 40)
-  light.position.copy(glowCenter(hospital, cross.isSign)).add(new THREE.Vector3(-6, 0, 0))
+  light.position.copy(city.worldToLocal(glowCenter(hospital, cross.isSign))).add(new THREE.Vector3(-6, 0, 0))
   return light
 }
 
-const lightUpCity = (city: THREE.Object3D, scene: THREE.Object3D) => {
+const lightUpCity = (city: THREE.Object3D) => {
   city.updateMatrixWorld(true)
   const meshes: THREE.Mesh[] = []
   city.traverse(child => {
@@ -277,38 +247,39 @@ const lightUpCity = (city: THREE.Object3D, scene: THREE.Object3D) => {
   const atlas = readPixels(source.map!.image)
   const windows = glowMask(atlas, WINDOW_COLORS, [])
   const hospital = glowMask(atlas, WINDOW_COLORS, HOSPITAL_CROSS_COLORS)
-  const lamps = glowMask(atlas, [], LAMP_COLORS)
+  const lampMask = glowMask(atlas, [], LAMP_COLORS)
   const surface = surfaceMap(atlas, WINDOW_COLORS)
 
   const buildingMaterial = glowMaterial(source, windows, new THREE.Color(0x000000), surface)
   const hospitalMaterial = glowMaterial(source, hospital, HOSPITAL_CROSS, surface)
-  const lampMaterial = glowMaterial(source, lamps, LAMP, surface)
-  const lampPositions: THREE.Vector3[] = []
+  const lampMaterial = glowMaterial(source, lampMask, LAMP, surface)
+  const follow = followCity(city)
 
   meshes
     .filter(mesh => !isVehicle(mesh) && !isTennisCourt(mesh))
     .forEach(mesh => {
       assignWindowSeeds(mesh.geometry, windows.isWindow)
+      mesh.onBeforeRender = follow
       if (isHospital(mesh)) {
         mesh.material = hospitalMaterial
-        scene.add(HospitalLight(mesh, hospital))
+        city.add(HospitalLight(mesh, hospital, city))
       } else if (isSchool(mesh)) {
         mesh.material = buildingMaterial
         mesh.add(SchoolSign(mesh))
       } else if (isStreetLamp(mesh)) {
         mesh.material = lampMaterial
-        lampPositions.push(glowCenter(mesh, lamps.isSign))
+        lamps.push({ position: city.worldToLocal(glowCenter(mesh, lampMask.isSign)), color: LAMP_LIGHT, radius: LAMP_REACH })
       } else {
         mesh.material = buildingMaterial
       }
     })
 
-  scene.add(LampPools(lampPositions))
-  lampPositions.forEach(position => {
+  lamps.forEach(({ position }) => {
     const halo = Halo(LAMP_HALO, LAMP_HALO_SIZE)
     halo.position.copy(position)
-    scene.add(halo)
+    city.add(halo)
   })
+  paintCityLight()
 }
 
-export { lightUpCity, readPixels, matches, lampPoolTexture, type Rgb }
+export { lightUpCity, readPixels, matches, type Rgb }

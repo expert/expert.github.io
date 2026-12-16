@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { readPixels, matches, type Rgb } from './CityLights'
-import { Halo, beamTexture } from './Glow'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { Halo, beamTexture, glowTexture } from './Glow'
+import { signals as signalGlows, paintCityLight, type Glow } from './Lightmap'
 
 type Car = {
   body: THREE.Group
@@ -24,6 +26,7 @@ type Pose = {
 type Signal = {
   lit: THREE.Vector3
   offset: number
+  glow: Glow
 }
 
 type Bulb = {
@@ -49,8 +52,12 @@ const SIGNAL_COLORS = [
   new THREE.Color(0xffa31a).multiplyScalar(1.5),
   new THREE.Color(0x29ff78).multiplyScalar(1.3)
 ]
-const SIGNAL_HALOS = [0xff3a22, 0xffa020, 0x30ff80]
-const SIGNAL_HALO_SIZE = 2.4
+const SIGNAL_HALOS = [0xff3a22, 0xffa020, 0x30ff80].map(color => new THREE.Color(color))
+const GLARE_SIZE = 1.15
+const GLARE_LIFT = 0.06
+const SIGNAL_GLOW = 0.35
+const SIGNAL_GLOW_REACH = 6
+const SIGNAL_GLOW_AHEAD = 3
 const BULB_REACH = 0.7
 
 const HEADLIGHT = 0xfff2d6
@@ -102,22 +109,95 @@ const bulbMask = (atlas: ReturnType<typeof readPixels>) => {
   return texture
 }
 
-const signalMaterial = (source: THREE.MeshStandardMaterial, mask: THREE.Texture, lit: THREE.Vector3) => {
+const signalMaterial = (source: THREE.MeshStandardMaterial, mask: THREE.Texture, lits: THREE.Vector3[]) => {
   const material = source.clone()
   material.emissive.set(0xffffff)
   material.emissiveMap = mask
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.lit = { value: lit }
+    shader.uniforms.lit = { value: lits }
     shader.uniforms.signalColors = { value: SIGNAL_COLORS }
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+attribute float signal;
+uniform vec3 lit[${lits.length}];
+varying vec3 vLit;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+vLit = lit[int(signal)];`)
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-uniform vec3 lit;
+varying vec3 vLit;
 uniform vec3 signalColors[3];`)
       .replace('#include <emissivemap_fragment>', `vec3 bulbs = texture2D(emissiveMap, vEmissiveMapUv).rgb;
-diffuseColor.rgb *= 1.0 - 0.75 * dot(bulbs, vec3(1.0) - lit);
-totalEmissiveRadiance = signalColors[0] * bulbs.r * lit.x + signalColors[1] * bulbs.g * lit.y + signalColors[2] * bulbs.b * lit.z;`)
+diffuseColor.rgb *= 1.0 - 0.75 * dot(bulbs, vec3(1.0) - vLit);
+totalEmissiveRadiance = signalColors[0] * bulbs.r * vLit.x + signalColors[1] * bulbs.g * vLit.y + signalColors[2] * bulbs.b * vLit.z;`)
   }
   return material
+}
+
+const glareMaterial = (lits: THREE.Vector3[]) => new THREE.ShaderMaterial({
+  uniforms: {
+    map: { value: glowTexture() },
+    lit: { value: lits },
+    colors: { value: SIGNAL_HALOS }
+  },
+  vertexShader: `attribute float signal;
+attribute float channel;
+uniform vec3 lit[${lits.length}];
+uniform vec3 colors[3];
+varying vec2 vUv;
+varying vec3 vColor;
+void main() {
+  vec3 state = lit[int(signal)];
+  float on = channel < 0.5 ? state.x : channel < 1.5 ? state.y : state.z;
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  float toward = dot(normalize(mat3(modelMatrix) * normal), normalize(cameraPosition - world.xyz));
+  vColor = colors[int(channel)] * on * smoothstep(0.0, 0.5, toward);
+  vUv = uv;
+  gl_Position = projectionMatrix * viewMatrix * world;
+}`,
+  fragmentShader: `uniform sampler2D map;
+varying vec2 vUv;
+varying vec3 vColor;
+void main() {
+  gl_FragColor = vec4(vColor * texture2D(map, vUv).r, 1.0);
+}`,
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending
+})
+
+const withValue = (geometry: THREE.BufferGeometry, name: string, value: number) => {
+  const count = geometry.getAttribute('position').count
+  geometry.setAttribute(name, new THREE.Float32BufferAttribute(new Float32Array(count).fill(value), 1))
+  return geometry
+}
+
+const Glare = (bulb: Bulb, signal: number, toCity: THREE.Matrix4) => {
+  const place = new THREE.Matrix4().compose(
+    bulb.position.clone().addScaledVector(bulb.normal, GLARE_LIFT),
+    new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), bulb.normal),
+    new THREE.Vector3(1, 1, 1)
+  )
+  const geometry = new THREE.PlaneGeometry(GLARE_SIZE, GLARE_SIZE).applyMatrix4(toCity.clone().multiply(place))
+  return withValue(withValue(geometry, 'signal', signal), 'channel', bulb.channel)
+}
+
+const SignalGlow = (bulbs: Bulb[], toCity: THREE.Matrix4): Glow => {
+  const position = bulbs.reduce((sum, bulb) => sum.add(bulb.position), new THREE.Vector3())
+    .divideScalar(Math.max(bulbs.length, 1))
+    .applyMatrix4(toCity)
+  const ahead = bulbs.reduce((sum, bulb) => sum.add(bulb.normal), new THREE.Vector3())
+    .transformDirection(toCity)
+    .setY(0)
+    .normalize()
+  return { position: position.addScaledVector(ahead, SIGNAL_GLOW_AHEAD), color: new THREE.Color(0x000000), radius: SIGNAL_GLOW_REACH }
+}
+
+const tint = new THREE.Color()
+
+const tintGlow = ({ glow, lit }: Signal) => {
+  glow.color.setRGB(0, 0, 0)
+  SIGNAL_HALOS.forEach((color, channel) => glow.color.add(tint.copy(color).multiplyScalar(lit.getComponent(channel) * SIGNAL_GLOW)))
 }
 
 const bulbsOf = (mesh: THREE.Mesh, mask: THREE.DataTexture) => {
@@ -155,21 +235,6 @@ const bulbsOf = (mesh: THREE.Mesh, mask: THREE.DataTexture) => {
   }
   bulbs.forEach(bulb => bulb.normal.normalize())
   return bulbs
-}
-
-const toCamera = new THREE.Vector3()
-const worldNormal = new THREE.Vector3()
-
-const SignalHalo = (mesh: THREE.Mesh, bulb: Bulb, lit: THREE.Vector3) => {
-  const halo = Halo(SIGNAL_HALOS[bulb.channel], SIGNAL_HALO_SIZE)
-  const material = halo.material as THREE.SpriteMaterial
-  halo.position.copy(bulb.position).addScaledVector(bulb.normal, 0.15)
-  halo.onBeforeRender = (_renderer, _scene, camera) => {
-    worldNormal.copy(bulb.normal).transformDirection(mesh.matrixWorld)
-    toCamera.setFromMatrixPosition(camera.matrixWorld).sub(halo.getWorldPosition(new THREE.Vector3())).normalize()
-    material.opacity = lit.getComponent(bulb.channel) * THREE.MathUtils.smoothstep(worldNormal.dot(toCamera), 0, 0.5)
-  }
-  mesh.add(halo)
 }
 
 const beamMaterial = () => new THREE.MeshBasicMaterial({
@@ -283,13 +348,27 @@ export const initializeTraffic = (city: THREE.Object3D) => {
   }
   const source = lights[0].material as THREE.MeshStandardMaterial
   const mask = bulbMask(readPixels(source.map!.image))
+  const fromCity = city.matrixWorld.clone().invert()
+  const glares: THREE.BufferGeometry[] = []
   lights.forEach((mesh, index) => {
-    const position = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3())
-    const signal = { lit: new THREE.Vector3(), offset: (index % 2) * CYCLE / 2 + Math.abs(position.x + position.z) % 3 }
-    mesh.material = signalMaterial(mesh.material as THREE.MeshStandardMaterial, mask, signal.lit)
-    bulbsOf(mesh, mask).forEach(bulb => SignalHalo(mesh, bulb, signal.lit))
+    const toCity = fromCity.clone().multiply(mesh.matrixWorld)
+    const position = new THREE.Vector3().setFromMatrixPosition(toCity)
+    const bulbs = bulbsOf(mesh, mask)
+    const signal = {
+      lit: new THREE.Vector3(),
+      offset: (index % 2) * CYCLE / 2 + Math.abs(position.x + position.z) % 3,
+      glow: SignalGlow(bulbs, toCity)
+    }
+    mesh.geometry = withValue(mesh.geometry.clone(), 'signal', index)
+    bulbs.forEach(bulb => glares.push(Glare(bulb, index, toCity)))
     signals.push(signal)
+    signalGlows.push(signal.glow)
   })
+
+  const lits = signals.map(({ lit }) => lit)
+  const material = signalMaterial(source, mask, lits)
+  lights.forEach(mesh => mesh.material = material)
+  city.add(new THREE.Mesh(mergeGeometries(glares), glareMaterial(lits)))
 }
 
 const phaseOf = (seconds: number) => {
@@ -301,6 +380,7 @@ const phaseOf = (seconds: number) => {
 }
 
 const pose: Pose = { along: 0, across: 0, forward: 0, aside: 0 }
+const phase = new THREE.Vector3()
 
 const poseOf = ({ direction, street, lane, ends }: Car, travelled: number) => {
   const span = ends[1] - ends[0]
@@ -347,7 +427,16 @@ export const animateTraffic = (time: number) => {
   for (const car of cars) {
     placeCar(car, seconds)
   }
+  let changed = false
   for (const signal of signals) {
-    signal.lit.fromArray(phaseOf(seconds + signal.offset))
+    phase.fromArray(phaseOf(seconds + signal.offset))
+    if (!phase.equals(signal.lit)) {
+      signal.lit.copy(phase)
+      tintGlow(signal)
+      changed = true
+    }
+  }
+  if (changed) {
+    paintCityLight()
   }
 }

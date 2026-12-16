@@ -11,15 +11,15 @@ const MOON_DISTANCE = 600
 const MOON_LIGHT = 2
 const SKY_LIGHT = 1.7
 const SHADOW_SIZE = 4096
-const SHADOW_REACH = 360
-const SHADOW_EVERY = 1000
+const SHADOW_BOX = new THREE.Box3(new THREE.Vector3(-285, -2, -213), new THREE.Vector3(195, 70, 321))
+const SHADOW_BLUR = 3
 const ENVIRONMENT = 1.4
 
 type Night = {
   sky: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>
   renderer: THREE.WebGLRenderer
   world: THREE.Object3D
-  shadows: { scale: number, time: number }
+  shadows: { scale: number }
 }
 
 const Sky = () => {
@@ -42,24 +42,42 @@ const Sky = () => {
   return sky
 }
 
+const fitShadow = (light: THREE.DirectionalLight) => {
+  const camera = light.shadow.camera
+  camera.position.copy(light.position)
+  camera.lookAt(light.target.position)
+  camera.updateMatrixWorld()
+  const { min, max } = SHADOW_BOX
+  const view = new THREE.Box3()
+  for (const x of [min.x, max.x]) {
+    for (const y of [min.y, max.y]) {
+      for (const z of [min.z, max.z]) {
+        view.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(camera.matrixWorldInverse))
+      }
+    }
+  }
+  Object.assign(camera, {
+    left: view.min.x,
+    right: view.max.x,
+    bottom: view.min.y,
+    top: view.max.y,
+    near: -view.max.z - 1,
+    far: -view.min.z + 1
+  })
+  camera.updateProjectionMatrix()
+}
+
 const MoonLight = () => {
   const light = new THREE.DirectionalLight(0xaebfff, MOON_LIGHT)
   light.position.copy(MOON_DIRECTION).multiplyScalar(MOON_DISTANCE).add(CITY_CENTER)
   light.target.position.copy(CITY_CENTER)
   light.castShadow = true
   light.shadow.mapSize.setScalar(SHADOW_SIZE)
-  light.shadow.bias = -0.0004
-  light.shadow.normalBias = 0.4
-  light.shadow.radius = 3
-  Object.assign(light.shadow.camera, {
-    left: -SHADOW_REACH,
-    right: SHADOW_REACH,
-    top: SHADOW_REACH,
-    bottom: -SHADOW_REACH,
-    near: 1,
-    far: MOON_DISTANCE * 2
-  })
-  light.shadow.camera.updateProjectionMatrix()
+  light.shadow.bias = -0.0005
+  light.shadow.normalBias = 0.3
+  light.shadow.radius = SHADOW_BLUR
+  light.shadow.blurSamples = 12
+  fitShadow(light)
   return light
 }
 
@@ -83,17 +101,16 @@ const initializeNight = (scene: THREE.Scene, renderer: THREE.WebGLRenderer, worl
   scene.environment = skyEnvironment(renderer, sky)
   scene.environmentIntensity = ENVIRONMENT
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = THREE.VSMShadowMap
   renderer.shadowMap.autoUpdate = false
-  return { sky, renderer, world, shadows: { scale: 0, time: 0 } }
+  return { sky, renderer, world, shadows: { scale: 0 } }
 }
 
 const animateNight = ({ sky, renderer, world, shadows }: Night, time: number): void => {
   sky.material.uniforms.time.value = time / 1000
-  if (world.scale.x !== shadows.scale || time - shadows.time > SHADOW_EVERY) {
+  if (world.scale.x !== shadows.scale) {
     renderer.shadowMap.needsUpdate = true
     shadows.scale = world.scale.x
-    shadows.time = time
   }
 }
 
