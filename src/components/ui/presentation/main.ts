@@ -6,7 +6,7 @@ import { initializeGlobe, animateGlobe } from './components/Globe';
 import { initializeCity, animateCity, bakeCity } from './components/City';
 import { initializeHome, animateHome } from './components/Home';
 import { initializeNight, animateNight } from './components/Night';
-import { createComposer } from './components/PostProcessing';
+import { createComposer, warmUp } from './components/PostProcessing';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { initializeCamera, animateCamera } from './components/Camera';
 import { initializeDevices } from './components/Devices';
@@ -90,12 +90,16 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 		(globe, time) => animateGlobe(globe, time)
 	)
 
+	const devices = initializeDevices(world, journeyStore);
+
 	const componentCity = registerComponent(
 		() => initializeCity(world)
 			.then(city => Promise.all([
 				initializeOffice(city, camera, renderer.domElement, journeyStore),
 				initializeStudio(city)
 			]).then(() => bakeCity(city, renderer)))
+			.then(() => devices)
+			.then(() => warmUp(composer, scene, camera, world))
 			.catch(error => console.error(error)),
 		(_, time) => animateCity(time)
 	)
@@ -109,8 +113,6 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 		() => initializeHome(world),
 		home => animateHome(home)
 	)
-
-	initializeDevices(world, journeyStore)
 
 	const stats = import.meta.env.DEV ? new Stats() : undefined;
 	if (stats) {

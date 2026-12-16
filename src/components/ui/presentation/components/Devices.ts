@@ -27,6 +27,7 @@ const PHONE_SIZE = 0.052
 const PHONE_TILT = 0.3
 const STAND_COLOR = 0xb9bdc7
 const ANISOTROPY = 8
+const GLASS_OPACITY = 0.12
 const PHONE = window.matchMedia('(max-width: 760px)')
 
 const SCREEN_LEVEL = 0.85
@@ -60,6 +61,13 @@ const screenMaterial = () => new THREE.ShaderMaterial({
   `
 })
 
+const clearGlass = (material: THREE.MeshPhysicalMaterial) => {
+  material.transmission = 0
+  material.transparent = true
+  material.opacity = GLASS_OPACITY
+  material.depthWrite = false
+}
+
 const loadDevice = async (url: string, screenName: string, aspect: number, lift = 0): Promise<Device> => {
   const { scene: model } = await loadModel(url) as SceneModel
   const screen = screenMaterial()
@@ -67,6 +75,8 @@ const loadDevice = async (url: string, screenName: string, aspect: number, lift 
     if (child instanceof THREE.Mesh && child.name === screenName) {
       child.material = screen
       child.position.z += lift
+    } else if (child instanceof THREE.Mesh && child.material instanceof THREE.MeshPhysicalMaterial && child.material.transmission > 0) {
+      clearGlass(child.material)
     }
   })
   return { model, screen, aspect }
@@ -202,12 +212,12 @@ export const initializeDevices = (world: THREE.Object3D, store: StoreGeneric) =>
     switchOn(device, next)
   }
 
-  devices.then(([laptop, phone]) => {
+  watch(media, show)
+  PHONE.addEventListener('change', () => show(media.value))
+
+  return devices.then(([laptop, phone]) => {
     fitTo(phone, lockScreen(phone.aspect))
     world.add(placeLaptop(laptop), placePhone(phone))
     show(media.value)
   })
-
-  watch(media, show)
-  PHONE.addEventListener('change', () => show(media.value))
 }

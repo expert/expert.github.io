@@ -22,4 +22,36 @@ const createComposer = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camer
   return composer
 }
 
-export { createComposer }
+const drawHidden = (composer: EffectComposer, scene: THREE.Scene, camera: THREE.Camera, hidden: THREE.Object3D) => {
+  const { renderer } = composer
+  const culled: THREE.Object3D[] = []
+  hidden.traverse(child => {
+    if (child.frustumCulled) {
+      child.frustumCulled = false
+      culled.push(child)
+    }
+  })
+  const target = renderer.getRenderTarget()
+  const visible = hidden.visible
+  hidden.visible = true
+  renderer.shadowMap.needsUpdate = true
+  renderer.setRenderTarget(composer.readBuffer)
+  renderer.render(scene, camera)
+  renderer.setRenderTarget(target)
+  hidden.visible = visible
+  culled.forEach(child => child.frustumCulled = true)
+}
+
+const warmUp = (composer: EffectComposer, scene: THREE.Scene, camera: THREE.Camera, hidden: THREE.Object3D) => {
+  const { renderer } = composer
+  const target = renderer.getRenderTarget()
+  const visible = hidden.visible
+  hidden.visible = true
+  renderer.setRenderTarget(composer.readBuffer)
+  const compiled = renderer.compileAsync(scene, camera)
+  renderer.setRenderTarget(target)
+  hidden.visible = visible
+  return compiled.then(() => drawHidden(composer, scene, camera, hidden))
+}
+
+export { createComposer, warmUp }
