@@ -15,6 +15,13 @@ type Sign = {
   glow: { value: number }
 }
 
+type Parts = {
+  plate: THREE.BufferGeometry
+  backlight: THREE.BufferGeometry
+  glow: THREE.Texture
+  edge: THREE.Material
+}
+
 const WALL = { x: 28.5, z: -140.31 }
 const FLOORS = [16.1, 20.42, 25, 29.75, 34.67, 39.27, 43.99]
 const EXPERIENCE = 3
@@ -41,10 +48,15 @@ const INK = '#1e2a4a'
 const EDGE = 0x1a1d29
 const ANISOTROPY = 8
 
+const CORNER = RADIUS * SIGN_WIDTH / TEXTURE_WIDTH
+const CORNER_SEGMENTS = 12
+
 const DIM = 0.72
 const LIT = 1
-const HALO = 0.7
-const HALO_COLOR = new THREE.Color(0x67e8f9).multiplyScalar(2.4)
+const GLOW = 1.2
+const GLOW_BLUR = 0.6
+const GLOW_PIXELS = 64
+const GLOW_COLOR = new THREE.Color(0x67e8f9).multiplyScalar(2.4)
 const DRAG = 5
 
 const endOf = (work: Work) => work.end ? Number(work.end) : Infinity
@@ -120,9 +132,7 @@ const signTexture = (logo: Logo, name: string) => {
   const aspect = logo.width / logo.height
 
   context.fillStyle = PLATE
-  context.beginPath()
-  context.roundRect(0, 0, TEXTURE_WIDTH, TEXTURE_HEIGHT, RADIUS)
-  context.fill()
+  context.fillRect(0, 0, TEXTURE_WIDTH, TEXTURE_HEIGHT)
 
   if (aspect >= WORDMARK) {
     const height = Math.min(inner.height * WORDMARK_HEIGHT, inner.width / aspect)
@@ -146,21 +156,69 @@ const signTexture = (logo: Logo, name: string) => {
   return texture
 }
 
+const roundedRect = (width: number, height: number, radius: number) => {
+  const [left, right, bottom, top] = [-width / 2, width / 2, -height / 2, height / 2]
+  const shape = new THREE.Shape()
+  shape.moveTo(left + radius, bottom)
+  shape.lineTo(right - radius, bottom)
+  shape.absarc(right - radius, bottom + radius, radius, -Math.PI / 2, 0)
+  shape.lineTo(right, top - radius)
+  shape.absarc(right - radius, top - radius, radius, 0, Math.PI / 2)
+  shape.lineTo(left + radius, top)
+  shape.absarc(left + radius, top - radius, radius, Math.PI / 2, Math.PI)
+  shape.lineTo(left, bottom + radius)
+  shape.absarc(left + radius, bottom + radius, radius, Math.PI, Math.PI * 1.5)
+  return shape
+}
+
+const plateGeometry = () => {
+  const geometry = new THREE.ExtrudeGeometry(roundedRect(SIGN_WIDTH, SIGN_HEIGHT, CORNER), {
+    depth: SIGN_DEPTH,
+    bevelEnabled: false,
+    curveSegments: CORNER_SEGMENTS
+  })
+  geometry.translate(0, 0, -SIGN_DEPTH / 2)
+  const position = geometry.getAttribute('position')
+  const uv = geometry.getAttribute('uv')
+  for (let i = 0; i < uv.count; i++) {
+    uv.setXY(i, position.getX(i) / SIGN_WIDTH + 0.5, position.getY(i) / SIGN_HEIGHT + 0.5)
+  }
+  return geometry
+}
+
+const glowTexture = () => {
+  const canvas = document.createElement('canvas')
+  canvas.width = (SIGN_WIDTH + GLOW * 2) * GLOW_PIXELS
+  canvas.height = (SIGN_HEIGHT + GLOW * 2) * GLOW_PIXELS
+  const context = canvas.getContext('2d')!
+  context.shadowColor = '#fff'
+  context.shadowBlur = GLOW_BLUR * GLOW_PIXELS
+  context.fillStyle = '#fff'
+  context.beginPath()
+  context.roundRect(GLOW * GLOW_PIXELS, GLOW * GLOW_PIXELS, SIGN_WIDTH * GLOW_PIXELS, SIGN_HEIGHT * GLOW_PIXELS, CORNER * GLOW_PIXELS)
+  context.fill()
+  return new THREE.CanvasTexture(canvas)
+}
+
 const paint = (sign: Sign, floor: number) => {
   sign.face.color.setScalar(THREE.MathUtils.lerp(DIM, LIT, sign.glow.value))
   sign.halo.opacity = sign.glow.value
   sign.mesh.position.set(WALL.x, floor, WALL.z + SIGN_DEPTH / 2 + PULL * sign.glow.value)
 }
 
-const createSign = async (work: Work, floor: number, edge: THREE.Material): Promise<Sign> => {
+const createSign = async (work: Work, floor: number, parts: Parts): Promise<Sign> => {
   const logo = trimmedLogo(await loadImage(work.logoUrl))
   const face = new THREE.MeshBasicMaterial({ map: signTexture(logo, work.company), color: DIM })
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(SIGN_WIDTH, SIGN_HEIGHT, SIGN_DEPTH),
-    [edge, edge, edge, edge, face, edge]
-  )
-  const halo = new THREE.MeshBasicMaterial({ color: HALO_COLOR, transparent: true, opacity: 0, depthWrite: false })
-  const backlight = new THREE.Mesh(new THREE.PlaneGeometry(SIGN_WIDTH + HALO, SIGN_HEIGHT + HALO), halo)
+  const mesh = new THREE.Mesh(parts.plate, [face, parts.edge])
+  const halo = new THREE.MeshBasicMaterial({
+    map: parts.glow,
+    color: GLOW_COLOR,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  })
+  const backlight = new THREE.Mesh(parts.backlight, halo)
   backlight.position.z = -SIGN_DEPTH / 2 - 0.02
   mesh.add(backlight)
   mesh.name = `SIGN_${work.company}`
@@ -179,9 +237,14 @@ const initializeOffice = async (
   store: StoreGeneric
 ) => {
   await document.fonts.ready
-  const edge = new THREE.MeshStandardMaterial({ color: EDGE })
+  const parts = {
+    plate: plateGeometry(),
+    backlight: new THREE.PlaneGeometry(SIGN_WIDTH + GLOW * 2, SIGN_HEIGHT + GLOW * 2),
+    glow: glowTexture(),
+    edge: new THREE.MeshStandardMaterial({ color: EDGE })
+  }
   const works = [...DATA.work].filter(work => work.logoUrl).sort(byTenure)
-  const signs = await Promise.all(works.map((work, i) => createSign(work, FLOORS[i], edge)))
+  const signs = await Promise.all(works.map((work, i) => createSign(work, FLOORS[i], parts)))
   signs.forEach(sign => city.add(sign.mesh))
 
   const { step, office } = storeToRefs(store)
