@@ -54,7 +54,7 @@ const LIGHT = 0xffc98a
 const PIECES: Piece[] = [
   { model: 'work_table_014', at: [DESK.x, DESK.z], turn: Math.PI / 2 },
   { model: 'chair_033', at: [25.9, -145.6], turn: -Math.PI / 2 + 0.55 },
-  { model: 'electronics_026', at: [22.8, -145.35], turn: Math.PI / 2, lift: DESK.y - ROOM.floor, scale: 0.8 },
+  { model: 'electronics_026', at: [22.9, -145.6], turn: Math.PI / 2, lift: DESK.y - ROOM.floor, scale: 0.8 },
   { model: 'flower_016', at: [22.8, -148.3], turn: 0.8, lift: DESK.y - ROOM.floor, scale: 0.8 },
   { model: 'shelf_007', at: [22.85, -151.3], turn: Math.PI / 2 },
   { model: 'flower_002', at: [22.85, -151.8], turn: 0.4, lift: 0.96 * SCALE },
@@ -231,7 +231,7 @@ const lights = () => {
   const ceiling = new THREE.PointLight(LIGHT, 160, 22)
   ceiling.position.set(28.5, ROOM.ceiling - 1, -146.9)
   const desk = new THREE.PointLight(LIGHT, 6, 5)
-  desk.position.set(23.9, DESK.y + 1.1, -145.4)
+  desk.position.set(24, DESK.y + 1.1, -145.6)
   return [ceiling, desk]
 }
 
