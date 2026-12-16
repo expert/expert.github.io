@@ -12,6 +12,7 @@ import { initializeCamera, animateCamera } from './components/Camera';
 import { initializeDevices } from './components/Devices';
 import { initializeOffice } from './components/Office';
 import { initializeStudio } from './components/Studio';
+import { initializeIsland, animateIsland } from './components/Island';
 import { useJourneyStore  } from '@/stores/journey';
 import router from '@/router';
 
@@ -99,6 +100,11 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 		(_, time) => animateCity(time)
 	)
 
+	const componentIsland = registerComponent(
+		() => initializeIsland(world),
+		(island, time) => animateIsland(island, time)
+	)
+
 	const componentHome = registerComponent(
 		() => initializeHome(world),
 		home => animateHome(home)
@@ -112,6 +118,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 		componentNight(time)
 		cameraComponent(time)
 		componentGlobe(time)
+		componentIsland(time)
 		componentHome(time)
 		componentCity(time)
 

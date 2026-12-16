@@ -49,4 +49,4 @@ const animateNight = ({ sky }: Night, time: number): void => {
   sky.material.uniforms.time.value = time / 1000
 }
 
-export { initializeNight, animateNight }
+export { initializeNight, animateNight, HORIZON_COLOR, ZENITH_COLOR, MOON_DIRECTION }
