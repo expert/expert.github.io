@@ -1,6 +1,6 @@
 <template>
   <div ref="home" class="home relative z-10">
-    <section id="hero" data-step="0" class="screen hero-screen">
+    <section id="hero" data-step="0" class="screen hero-screen" :class="{ away: inCity }">
       <Hero @start-journey="scrollTo('about')" />
     </section>
     <Journey />
@@ -36,7 +36,7 @@ const phone = window.matchMedia('(max-width: 760px)')
 
 const home = useTemplateRef('home')
 const journeyStore = useJourneyStore()
-const { step } = storeToRefs(journeyStore)
+const { step, inCity } = storeToRefs(journeyStore)
 const route = useRoute()
 const router = useRouter()
 
@@ -223,6 +223,17 @@ gtm?.trackEvent({
 .hero-screen {
   justify-content: center;
   padding-bottom: 26vh;
+}
+
+.hero-screen > * {
+  transition: opacity 0.7s ease 0.15s, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+
+.hero-screen.away > * {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 @media (max-width: 760px) {

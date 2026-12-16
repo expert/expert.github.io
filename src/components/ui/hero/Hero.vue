@@ -3,13 +3,13 @@
   <div class="hero-content flex-col lg:flex-row-reverse justify-items-start items-start">
     <div class="flex flex-col items-center">
       <h1 class="text-white w-full text-center text-2xl md:text-5xl font-bold">
-        I build
+        <span ref="lead" class="side">I build</span>
         <span class="slot" :style="{ width: slotWidth }">
           <Transition name="word" mode="out-in">
             <span :key="word" class="word">{{ word }}</span>
           </Transition>
         </span>
-        for the web
+        <span ref="tail" class="side">for the web</span>
       </h1>
       <span class="measure text-2xl md:text-5xl font-bold" aria-hidden="true">
         <span v-for="item in WORDS" :key="item" ref="measures">{{ item }}</span>
@@ -35,7 +35,7 @@
 </div>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowUpRight, ChevronDown, Gamepad2 } from 'lucide-vue-next'
 import { DATA } from '@/data/resume.ts'
 
@@ -43,7 +43,11 @@ const WORDS = ['games', 'interactive 3D', 'web products']
 const word = ref(WORDS[0])
 const measures = ref<HTMLElement[]>([])
 const widths = ref<number[]>([])
+const lead = ref<HTMLElement>()
+const tail = ref<HTMLElement>()
 let timer: ReturnType<typeof setInterval>
+
+const SLIDE = 'transform 0.5s cubic-bezier(0.65, 0, 0.35, 1)'
 
 const slotWidth = computed(() => {
   const width = widths.value[WORDS.indexOf(word.value)]
@@ -54,13 +58,29 @@ const measure = () => {
   widths.value = measures.value.map(element => element.getBoundingClientRect().width)
 }
 
+const slide = (elements: HTMLElement[]) => {
+  const before = elements.map(element => element.getBoundingClientRect())
+  return () => elements.forEach((element, index) => {
+    const after = element.getBoundingClientRect()
+    element.style.transition = 'none'
+    element.style.transform = `translate(${before[index].left - after.left}px, ${before[index].top - after.top}px)`
+    element.getBoundingClientRect()
+    element.style.transition = SLIDE
+    element.style.transform = ''
+  })
+}
+
+const nextWord = () => {
+  const settle = slide([lead.value, tail.value].filter(element => element !== undefined))
+  word.value = WORDS[(WORDS.indexOf(word.value) + 1) % WORDS.length]
+  nextTick(settle)
+}
+
 onMounted(() => {
   measure()
   document.fonts.ready.then(measure)
   window.addEventListener('resize', measure)
-  timer = setInterval(() => {
-    word.value = WORDS[(WORDS.indexOf(word.value) + 1) % WORDS.length]
-  }, 2600)
+  timer = setInterval(nextWord, 2600)
 })
 
 onBeforeUnmount(() => {
@@ -79,7 +99,11 @@ const startJourney = () => {
   display: inline-block;
   white-space: nowrap;
   text-align: center;
-  transition: width 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.side {
+  display: inline-block;
+  will-change: transform;
 }
 
 .measure {
