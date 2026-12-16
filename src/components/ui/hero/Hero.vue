@@ -15,12 +15,16 @@
         <span v-for="item in WORDS" :key="item" ref="measures">{{ item }}</span>
       </span>
       <p class="text-white w-full max-w-2xl text-center py-6">{{ DATA.summary }}</p>
-      <div class="flex flex-wrap justify-center gap-3">
+      <div class="actions">
         <button class="btn btn-primary hidden sm:inline-flex" @click="startJourney">Explore my journey</button>
         <RouterLink class="btn btn-primary sm:hidden" to="/resume/">Show resume</RouterLink>
-        <a class="btn btn-outline text-white" :href="DATA.contact.social.Games.url" target="_blank">Play my games</a>
-        <RouterLink class="btn btn-outline text-white hidden sm:inline-flex" to="/resume/">Resume</RouterLink>
+        <RouterLink class="btn btn-outline resume hidden sm:inline-flex" to="/resume/">Resume</RouterLink>
       </div>
+      <a class="play" :href="DATA.contact.social.Games.url" target="_blank">
+        <Gamepad2 :size="16" />
+        <span>or play my games</span>
+        <ArrowUpRight class="arrow" :size="14" />
+      </a>
       <button class="scroll-cue" aria-label="Scroll to the journey" @click="startJourney">
         <span class="mouse"><span class="wheel" /></span>
         <span class="cue-text">Scroll to begin</span>
@@ -32,7 +36,7 @@
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { ChevronDown } from 'lucide-vue-next'
+import { ArrowUpRight, ChevronDown, Gamepad2 } from 'lucide-vue-next'
 import { DATA } from '@/data/resume.ts'
 
 const WORDS = ['games', 'interactive 3D', 'web products']
@@ -103,12 +107,69 @@ const startJourney = () => {
   text-decoration-skip-ink: none;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.actions .btn {
+  min-width: 176px;
+}
+
+.resume {
+  border-color: rgb(255 255 255 / 0.35);
+  color: #fff;
+}
+
+.resume:hover {
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 4px 8px;
+  font-size: 14px;
+  color: rgb(255 255 255 / 0.6);
+  transition: color 0.2s;
+}
+
+.play span {
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.25);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s;
+}
+
+.play .arrow {
+  transition: transform 0.2s;
+}
+
+.play:hover,
+.play:focus-visible {
+  color: #67e8f9;
+}
+
+.play:hover span {
+  text-decoration-color: currentColor;
+}
+
+.play:hover .arrow {
+  transform: translate(2px, -2px);
+}
+
 .scroll-cue {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  margin-top: 44px;
+  margin-top: 28px;
   padding: 8px 16px;
   color: rgb(255 255 255 / 0.65);
   cursor: pointer;
