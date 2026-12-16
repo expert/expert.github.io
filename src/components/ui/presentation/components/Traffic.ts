@@ -36,10 +36,8 @@ const STREETS = {
   x: [-270, -216, -126, -18, 90, 180],
   z: [-198, -126, -9, 108, 207, 306]
 }
-const ENDS = {
-  x: [STREETS.x[0], STREETS.x[STREETS.x.length - 1]] as [number, number],
-  z: [STREETS.z[0], STREETS.z[STREETS.z.length - 1]] as [number, number]
-}
+const TILE = 18
+const TURN_MARGIN = 2
 const LANE_REACH = 8
 const CAR_REACH = 4
 const SPEED = [4.5, 7.5]
@@ -64,6 +62,27 @@ const laneShare = (street: number, side: number) => THREE.MathUtils.euclideanMod
 
 const isCar = (mesh: THREE.Mesh) => /WHEEL|^BODY\d|^Body_/.test(mesh.name)
 const isTrafficLight = (mesh: THREE.Mesh) => mesh.name.startsWith('TRAFFIC_LIGHT')
+const isRoad = (mesh: THREE.Mesh) => /^(Road|Straight_Road|OPEN_ROAD|Walking_Road|Not_Walking_Road)/.test(mesh.name)
+
+const cellOf = (along: number, across: number, axis: 'x' | 'z') => {
+  const [x, z] = axis === 'x' ? [along, across] : [across, along]
+  return `${Math.round(x / TILE)},${Math.round(z / TILE)}`
+}
+
+const roadCells = (meshes: THREE.Mesh[], parent: THREE.Object3D) => new Set(meshes.filter(isRoad).map(mesh => {
+  const center = parent.worldToLocal(centerOf(mesh))
+  return cellOf(center.x, center.z, 'x')
+}))
+
+const roadReach = (cells: Set<string>, axis: 'x' | 'z', along: number, street: number, radius: number): [number, number] => {
+  const hasRoad = (tile: number) => cells.has(cellOf(tile * TILE, street, axis))
+  const tile = Math.round(along / TILE)
+  let [low, high] = [tile, tile]
+  while (hasRoad(low - 1)) low--
+  while (hasRoad(high + 1)) high++
+  const inset = radius + TURN_MARGIN
+  return [(low - 0.5) * TILE + inset, (high + 0.5) * TILE - inset]
+}
 
 const nearest = (values: number[], value: number) =>
   values.reduce((best, candidate) => Math.abs(candidate - value) < Math.abs(best - value) ? candidate : best)
@@ -170,8 +189,8 @@ const beamGeometry = (width: number) => new THREE.PlaneGeometry(width, BEAM_LENG
 
 const centerOf = (mesh: THREE.Mesh) => new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3())
 
-const byCar = (meshes: THREE.Mesh[]) => meshes.reduce<{ center: THREE.Vector3, parts: THREE.Mesh[] }[]>((groups, mesh) => {
-  const center = centerOf(mesh)
+const byCar = (meshes: THREE.Mesh[], parent: THREE.Object3D) => meshes.reduce<{ center: THREE.Vector3, parts: THREE.Mesh[] }[]>((groups, mesh) => {
+  const center = parent.worldToLocal(centerOf(mesh))
   const group = groups.find(group => group.center.distanceTo(center) < CAR_REACH)
   if (group) {
     group.parts.push(mesh)
@@ -181,7 +200,7 @@ const byCar = (meshes: THREE.Mesh[]) => meshes.reduce<{ center: THREE.Vector3, p
   return groups
 }, [])
 
-const Car = (parts: THREE.Mesh[], parent: THREE.Object3D, beam: THREE.Material): Car | undefined => {
+const Car = (parts: THREE.Mesh[], parent: THREE.Object3D, cells: Set<string>, beam: THREE.Material): Car | undefined => {
   const box = parts.reduce((box, part) => box.union(new THREE.Box3().setFromObject(part)), new THREE.Box3())
   const center = parent.worldToLocal(box.getCenter(new THREE.Vector3()))
   const size = box.getSize(new THREE.Vector3()).divideScalar(parent.getWorldScale(new THREE.Vector3()).x)
@@ -220,7 +239,8 @@ const Car = (parts: THREE.Mesh[], parent: THREE.Object3D, beam: THREE.Material):
   pool.position.copy(lamp(length / 2 - 0.3, 0, 0.15))
   body.add(pool)
 
-  const ends = ENDS[axis]
+  const lane = center[across] - street
+  const ends = roadReach(cells, axis, center[axis], street, Math.abs(lane))
   const first = direction > 0 ? ends[0] : ends[1]
 
   return {
@@ -228,7 +248,7 @@ const Car = (parts: THREE.Mesh[], parent: THREE.Object3D, beam: THREE.Material):
     axis,
     direction,
     street,
-    lane: center[across] - street,
+    lane,
     start: THREE.MathUtils.clamp(direction * (center[axis] - first), 0, ends[1] - ends[0]),
     speed: THREE.MathUtils.lerp(SPEED[0], SPEED[1], laneShare(street, 0)),
     ends,
@@ -249,8 +269,9 @@ export const initializeTraffic = (city: THREE.Object3D) => {
   })
 
   const beam = beamMaterial()
-  byCar(meshes.filter(isCar)).forEach(({ parts }) => {
-    const car = Car(parts, city, beam)
+  const cells = roadCells(meshes, city)
+  byCar(meshes.filter(isCar), city).forEach(({ parts }) => {
+    const car = Car(parts, city, cells, beam)
     if (car) {
       cars.push(car)
     }
