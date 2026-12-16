@@ -18,7 +18,8 @@ type Point3D = {
 type CameraStep = {
   position: Point3D,
   lookAt: Point3D,
-  fov?: number
+  fov?: number,
+  through?: Point3D[]
 }
 type CameraInfo = {
   getStep: (step: number) => Option<CameraStep>
@@ -186,7 +187,10 @@ const lerpHeading = (from: Heading, to: Heading, t: number): Heading => ({
 
 const DIVE = new THREE.Vector3(0, 90, 0)
 
-const flightPath = (from: THREE.Vector3, to: THREE.Vector3, dive: boolean) => {
+const flightPath = (from: THREE.Vector3, to: THREE.Vector3, dive: boolean, through: THREE.Vector3[]) => {
+  if (through.length) {
+    return new THREE.CatmullRomCurve3([from, ...(dive ? [DIVE] : []), ...through, to], false, 'centripetal')
+  }
   const distance = from.distanceTo(to)
   const apex = dive ? DIVE : from.clone().lerp(to, 0.5).add(new THREE.Vector3(0, distance * 0.3, 0))
   return new THREE.QuadraticBezierCurve3(from, apex, to)
@@ -199,8 +203,11 @@ const descentAt = (from: number, to: number, progress: number) => {
 
 const flightDuration = (path: THREE.Curve<THREE.Vector3>) => THREE.MathUtils.clamp(path.getLength() / 140, 1.8, 3.6)
 
+const waypoints = (step: Option<CameraStep>) => isNone(step) ? [] : (step.value.through ?? []).map(toVector)
+
 const movementCamera: MovementCameraType = (camera, controls, cameraSteps) => {
   let flight: gsap.core.Tween | undefined
+  let current = 0
 
   return (step: number) => {
     if (isNone(cameraSteps)) {
@@ -215,7 +222,9 @@ const movementCamera: MovementCameraType = (camera, controls, cameraSteps) => {
     const target = toVector(stepInfo.value.lookAt)
     const fromDescent = descent.value
     const toDescent = step === 0 ? 0 : 1
-    const path = flightPath(camera.position.clone(), destination, fromDescent !== toDescent)
+    const through = [...waypoints(cameraSteps.value.getStep(current)).reverse(), ...waypoints(stepInfo)]
+    const path = flightPath(camera.position.clone(), destination, fromDescent !== toDescent, through)
+    current = step
     const fromHeading = headingOf(camera.getWorldDirection(new THREE.Vector3()))
     const toHeading = headingOf(target.clone().sub(destination).normalize())
     const fromFov = camera.fov

@@ -3,13 +3,13 @@ import gsap from 'gsap'
 import { watch } from 'vue'
 import { storeToRefs, type StoreGeneric } from 'pinia'
 import { loadModel, type SceneModel } from '../Loader'
-import CameraData from '../data/camera.json'
+import { DESK } from './Studio'
 
 type Device = {
   model: THREE.Object3D
   screen: THREE.ShaderMaterial
-  size: number
   aspect: number
+  video?: HTMLVideoElement
 }
 
 type Media = {
@@ -18,8 +18,13 @@ type Media = {
   video?: HTMLVideoElement
 }
 
-const TABLE = new THREE.Vector3(-143, 1.92, 261)
-const VIEW = CameraData[4]
+const FACING = Math.PI / 2
+const LAPTOP = DESK.clone().add(new THREE.Vector3(0.25, 0, 0.3))
+const LAPTOP_SIZE = 0.4
+const STAND = DESK.clone().add(new THREE.Vector3(0, 0, -0.85))
+const PHONE_SIZE = 0.052
+const PHONE_TILT = 0.3
+const STAND_COLOR = 0xb9bdc7
 const ANISOTROPY = 8
 const PHONE = window.matchMedia('(max-width: 760px)')
 
@@ -52,7 +57,7 @@ const screenMaterial = () => new THREE.ShaderMaterial({
   `
 })
 
-const loadDevice = async (url: string, screenName: string, size: number, aspect: number, lift = 0): Promise<Device> => {
+const loadDevice = async (url: string, screenName: string, aspect: number, lift = 0): Promise<Device> => {
   const { scene: model } = await loadModel(url) as SceneModel
   const screen = screenMaterial()
   model.traverse(child => {
@@ -61,9 +66,7 @@ const loadDevice = async (url: string, screenName: string, size: number, aspect:
       child.position.z += lift
     }
   })
-  model.scale.setScalar(0)
-  model.visible = false
-  return { model, screen, size, aspect }
+  return { model, screen, aspect }
 }
 
 const loadVideo = (src: string) => new Promise<Media>((resolve, reject) => {
@@ -106,31 +109,73 @@ const fitTo = (device: Device, media: Media) => {
   device.screen.uniforms.fit.value.set(Math.min(1, ratio), Math.min(1, 1 / ratio))
 }
 
-const place = (device: Device) => {
-  device.model.position.copy(TABLE)
-  device.model.rotation.y = Math.atan2(VIEW.position.x - VIEW.lookAt.x, VIEW.position.z - VIEW.lookAt.z)
+const lockScreen = (aspect: number): Media => {
+  const canvas = document.createElement('canvas')
+  canvas.width = 480
+  canvas.height = Math.round(480 / aspect)
+  const context = canvas.getContext('2d')!
+  const gradient = context.createLinearGradient(0, 0, 0, canvas.height)
+  gradient.addColorStop(0, '#2b3a66')
+  gradient.addColorStop(1, '#0b1022')
+  context.fillStyle = gradient
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  context.textAlign = 'center'
+  context.fillStyle = '#ffffff'
+  context.font = `300 132px ${getComputedStyle(document.body).fontFamily}`
+  context.fillText('9:41', canvas.width / 2, canvas.height * 0.27)
+  context.fillStyle = '#67e8f9'
+  context.font = `600 30px ${getComputedStyle(document.body).fontFamily}`
+  context.fillText('CodeFantasy Games', canvas.width / 2, canvas.height * 0.33)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return { texture, aspect }
 }
 
-const swap = (from: Device | undefined, to: Device) => {
-  const timeline = gsap.timeline()
-  if (from && from !== to) {
-    timeline.to(from.model.scale, { x: 0, y: 0, z: 0, duration: 0.25, ease: 'power2.in', onComplete: () => { from.model.visible = false } })
-  }
-  if (from !== to) {
-    to.model.visible = true
-    timeline.to(to.model.scale, { x: to.size, y: to.size, z: to.size, duration: 0.4, ease: 'back.out(1.6)' })
-  }
+const box = (width: number, height: number, depth: number, material: THREE.Material) =>
+  new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material)
+
+const placeLaptop = (laptop: Device) => {
+  laptop.model.scale.setScalar(LAPTOP_SIZE)
+  laptop.model.rotation.y = FACING
+  laptop.model.position.copy(LAPTOP)
+  return laptop.model
+}
+
+const placePhone = (phone: Device) => {
+  const metal = new THREE.MeshStandardMaterial({ color: STAND_COLOR, metalness: 0.8, roughness: 0.35 })
+  const stand = new THREE.Group()
+  const cradle = new THREE.Group()
+  const base = box(0.32, 0.02, 0.3, metal)
+  base.position.set(0, 0.01, -0.06)
+  const back = box(0.28, 0.4, 0.02, metal)
+  back.position.set(0, 0.22, -0.03)
+  const lip = box(0.3, 0.035, 0.02, metal)
+  lip.position.set(0, 0.035, 0.03)
+  phone.model.scale.setScalar(PHONE_SIZE)
+  phone.model.position.set(0, 0.035, 0)
+  cradle.position.y = 0.02
+  cradle.rotation.x = -PHONE_TILT
+  cradle.add(back, lip, phone.model)
+  stand.add(base, cradle)
+  stand.rotation.y = FACING
+  stand.position.copy(STAND)
+  return stand
+}
+
+const switchOn = (device: Device, media: Media) => {
+  const { level } = device.screen.uniforms
+  gsap.timeline()
+    .to(level, { value: 0, duration: 0.15, ease: 'power1.in', onComplete: () => fitTo(device, media) })
+    .to(level, { value: SCREEN_LEVEL, duration: 0.45, ease: 'power2.out' })
 }
 
 export const initializeDevices = (world: THREE.Object3D, store: StoreGeneric) => {
   const { media } = storeToRefs(store)
   const devices = Promise.all([
-    loadDevice('/assets/models/macbook.glb', 'Display', 0.45, 3.5 / 2.2),
-    loadDevice('/assets/models/smartphone.glb', 'Plane001', 0.09, 5.31 / 11.07, 0.1)
+    loadDevice('/assets/models/macbook.glb', 'Display', 3.5 / 2.2),
+    loadDevice('/assets/models/smartphone.glb', 'Plane001', 5.31 / 11.07, 0.1)
   ])
 
-  let shown: Device | undefined
-  let playing: HTMLVideoElement | undefined
   let request = 0
 
   const show = async (src: string) => {
@@ -143,24 +188,17 @@ export const initializeDevices = (world: THREE.Object3D, store: StoreGeneric) =>
       return
     }
     const device = next.aspect < 1 ? phone : laptop
-    playing?.pause()
-    playing = next.video
-    playing?.play()
-
-    if (device === shown) {
-      fitTo(device, next)
-      return
-    }
-    fitTo(device, next)
-    swap(shown, device)
-    shown = device
+    const other = device === laptop ? phone : laptop
+    other.video?.pause()
+    device.video?.pause()
+    device.video = next.video
+    device.video?.play()
+    switchOn(device, next)
   }
 
-  devices.then(loaded => {
-    loaded.forEach(device => {
-      place(device)
-      world.add(device.model)
-    })
+  devices.then(([laptop, phone]) => {
+    fitTo(phone, lockScreen(phone.aspect))
+    world.add(placeLaptop(laptop), placePhone(phone))
     show(media.value)
   })
 
