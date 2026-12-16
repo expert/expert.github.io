@@ -1,5 +1,4 @@
 import * as THREE from 'three'
-import { Halo } from './Glow'
 import { lamps, paintCityLight, followCity, lightUpShader } from './Lightmap'
 
 type Rgb = [number, number, number]
@@ -14,9 +13,7 @@ const LAMP_COLORS: Rgb[] = [[0xff, 0xad, 0x00]]
 const WINDOW_WARM = new THREE.Color(0xffb15e).multiplyScalar(1.25)
 const WINDOW_COOL = new THREE.Color(0x9cc6ff).multiplyScalar(0.9)
 const HOSPITAL_CROSS = new THREE.Color(0xff3b30).multiplyScalar(1.15)
-const LAMP = new THREE.Color(0xffd08a).multiplyScalar(1.3)
-const LAMP_HALO = 0xffc070
-const LAMP_HALO_SIZE = 4.5
+const LAMP = new THREE.Color(0xffd08a).multiplyScalar(2)
 const LAMP_LIGHT = new THREE.Color(0xffb866)
 const LAMP_REACH = 15
 const SCHOOL_SIGN = new THREE.Color(0xffd27a).multiplyScalar(0.95)
@@ -274,11 +271,6 @@ const lightUpCity = (city: THREE.Object3D) => {
       }
     })
 
-  lamps.forEach(({ position }) => {
-    const halo = Halo(LAMP_HALO, LAMP_HALO_SIZE)
-    halo.position.copy(position)
-    city.add(halo)
-  })
   paintCityLight()
 }
 

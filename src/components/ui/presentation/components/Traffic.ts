@@ -23,10 +23,15 @@ type Pose = {
   aside: number
 }
 
-type Signal = {
+type Head = {
   lit: THREE.Vector3
-  offset: number
   glow: Glow
+  shift: number
+}
+
+type Signal = {
+  offset: number
+  heads: Head[]
 }
 
 type Bulb = {
@@ -46,7 +51,7 @@ const CAR_REACH = 4
 const SPEED = [4.5, 7.5]
 
 const BULBS: Rgb[][] = [[[0xc6, 0x00, 0x00]], [[0xff, 0xad, 0x00]], [[0x00, 0xc0, 0x46]]]
-const CYCLE = 9
+const CYCLE = 10
 const SIGNAL_COLORS = [
   new THREE.Color(0xff2a1a).multiplyScalar(1.6),
   new THREE.Color(0xffa31a).multiplyScalar(1.5),
@@ -59,6 +64,7 @@ const SIGNAL_GLOW = 0.35
 const SIGNAL_GLOW_REACH = 6
 const SIGNAL_GLOW_AHEAD = 3
 const BULB_REACH = 0.7
+const HEAD_FACING = 0.8
 
 const HEADLIGHT = 0xfff2d6
 const TAILLIGHT = 0xff2a20
@@ -182,6 +188,16 @@ const Glare = (bulb: Bulb, signal: number, toCity: THREE.Matrix4) => {
   return withValue(withValue(geometry, 'signal', signal), 'channel', bulb.channel)
 }
 
+const headsOf = (bulbs: Bulb[]) => bulbs.reduce<Bulb[][]>((heads, bulb) => {
+  const head = heads.find(([first]) => first.normal.dot(bulb.normal) > HEAD_FACING)
+  if (head) {
+    head.push(bulb)
+  } else {
+    heads.push([bulb])
+  }
+  return heads
+}, [])
+
 const SignalGlow = (bulbs: Bulb[], toCity: THREE.Matrix4): Glow => {
   const position = bulbs.reduce((sum, bulb) => sum.add(bulb.position), new THREE.Vector3())
     .divideScalar(Math.max(bulbs.length, 1))
@@ -195,9 +211,21 @@ const SignalGlow = (bulbs: Bulb[], toCity: THREE.Matrix4): Glow => {
 
 const tint = new THREE.Color()
 
-const tintGlow = ({ glow, lit }: Signal) => {
+const tintGlow = ({ glow, lit }: Head) => {
   glow.color.setRGB(0, 0, 0)
   SIGNAL_HALOS.forEach((color, channel) => glow.color.add(tint.copy(color).multiplyScalar(lit.getComponent(channel) * SIGNAL_GLOW)))
+}
+
+const withHeads = (geometry: THREE.BufferGeometry, index: number, heads: Bulb[][]) => {
+  const normal = geometry.getAttribute('normal')
+  const facing = new THREE.Vector3()
+  const values = Float32Array.from({ length: normal.count }, (_, vertex) => {
+    facing.fromBufferAttribute(normal, vertex)
+    const head = heads.reduce((best, [bulb], i) => bulb.normal.dot(facing) > heads[best][0].normal.dot(facing) ? i : best, 0)
+    return index * 2 + Math.min(head, 1)
+  })
+  geometry.setAttribute('signal', new THREE.BufferAttribute(values, 1))
+  return geometry
 }
 
 const bulbsOf = (mesh: THREE.Mesh, mask: THREE.DataTexture) => {
@@ -353,19 +381,19 @@ export const initializeTraffic = (city: THREE.Object3D) => {
   lights.forEach((mesh, index) => {
     const toCity = fromCity.clone().multiply(mesh.matrixWorld)
     const position = new THREE.Vector3().setFromMatrixPosition(toCity)
-    const bulbs = bulbsOf(mesh, mask)
+    const heads = headsOf(bulbsOf(mesh, mask)).slice(0, 2)
     const signal = {
-      lit: new THREE.Vector3(),
       offset: (index % 2) * CYCLE / 2 + Math.abs(position.x + position.z) % 3,
-      glow: SignalGlow(bulbs, toCity)
+      heads: heads.map((head, i) => ({ lit: new THREE.Vector3(), glow: SignalGlow(head, toCity), shift: i * CYCLE / 2 }))
     }
-    mesh.geometry = withValue(mesh.geometry.clone(), 'signal', index)
-    bulbs.forEach(bulb => glares.push(Glare(bulb, index, toCity)))
+    mesh.geometry = withHeads(mesh.geometry.clone(), index, heads)
+    heads.forEach((head, i) => head.forEach(bulb => glares.push(Glare(bulb, index * 2 + i, toCity))))
     signals.push(signal)
-    signalGlows.push(signal.glow)
+    signalGlows.push(...signal.heads.map(({ glow }) => glow))
   })
 
-  const lits = signals.map(({ lit }) => lit)
+  const dark = new THREE.Vector3()
+  const lits = signals.flatMap(({ heads }) => [heads[0]?.lit ?? dark, (heads[1] ?? heads[0])?.lit ?? dark])
   const material = signalMaterial(source, mask, lits)
   lights.forEach(mesh => mesh.material = material)
   city.add(new THREE.Mesh(mergeGeometries(glares), glareMaterial(lits)))
@@ -375,7 +403,7 @@ const phaseOf = (seconds: number) => {
   const t = seconds % CYCLE
   if (t < 4) return [0, 0, 1]
   if (t < 5) return [0, 1, 0]
-  if (t < 8.4) return [1, 0, 0]
+  if (t < 9.4) return [1, 0, 0]
   return [1, 1, 0]
 }
 
@@ -428,12 +456,14 @@ export const animateTraffic = (time: number) => {
     placeCar(car, seconds)
   }
   let changed = false
-  for (const signal of signals) {
-    phase.fromArray(phaseOf(seconds + signal.offset))
-    if (!phase.equals(signal.lit)) {
-      signal.lit.copy(phase)
-      tintGlow(signal)
-      changed = true
+  for (const { offset, heads } of signals) {
+    for (const head of heads) {
+      phase.fromArray(phaseOf(seconds + offset + head.shift))
+      if (!phase.equals(head.lit)) {
+        head.lit.copy(phase)
+        tintGlow(head)
+        changed = true
+      }
     }
   }
   if (changed) {

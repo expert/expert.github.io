@@ -8,7 +8,7 @@ type Glow = {
 
 const BOUNDS = { x: -315, z: -216, size: 540 }
 const LIGHT_SIZE = 512
-const LIGHT_STRENGTH = 12
+const LIGHT_STRENGTH = 10
 const LIGHT_REACH = new THREE.Vector2(3, 12)
 const SHADE_SIZE = 1024
 const SHADE_TOP = 64
