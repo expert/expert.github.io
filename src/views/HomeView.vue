@@ -4,25 +4,16 @@
       <Hero @start-journey="scrollTo('about')" />
     </section>
     <Journey />
-    <nav class="dots" aria-label="Sections">
-      <a
-        v-for="(section, index) in SECTIONS"
-        :key="section.id"
-        :href="`#${section.id}`"
-        :class="['dot', { active: step === index }]"
-        @click.prevent="goTo($event, section.id)"
-      >
-        <span class="label">{{ section.label }}</span>
-      </a>
-    </nav>
+    <JourneyRail :sections="SECTIONS" :step="step" @go="index => scrollTo(SECTIONS[index].id)" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { Hero } from "@/components/ui/hero"
-import { Journey } from "@/components/ui/journey"
+import { Journey, JourneyRail } from "@/components/ui/journey"
 import { useJourneyStore } from '@/stores/journey'
 import { GtmSupport, useGtm } from '@gtm-support/vue-gtm'
 
@@ -39,17 +30,18 @@ const WHEEL_STEP = 24
 const LINE = 16
 const SETTLE = 900
 const QUIET = 180
+const KEYS: Record<string, number> = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }
 
 const phone = window.matchMedia('(max-width: 760px)')
 
 const home = useTemplateRef('home')
 const journeyStore = useJourneyStore()
 const { step } = storeToRefs(journeyStore)
+const route = useRoute()
+const router = useRouter()
 
-const goTo = (event: MouseEvent, id: string) => {
-  (event.currentTarget as HTMLElement).blur()
-  scrollTo(id)
-}
+const hashOf = (index: number) => index ? `#${SECTIONS[index].id}` : ''
+const indexOf = (hash: string) => Math.max(SECTIONS.findIndex(section => `#${section.id}` === hash), 0)
 
 let heading: number | null = null
 let headingTimer = 0
@@ -91,7 +83,7 @@ const currentIndex = () => {
 }
 
 const scrollsInside = (target: EventTarget | null, delta: number) => {
-  for (let element = target as HTMLElement | null; element && element !== home.value; element = element.parentElement) {
+  for (let element = target instanceof HTMLElement ? target : null; element && element !== home.value; element = element.parentElement) {
     const { overflowY } = getComputedStyle(element)
     if ((overflowY === 'auto' || overflowY === 'scroll') && element.scrollHeight > element.clientHeight) {
       return delta > 0
@@ -139,14 +131,58 @@ const onWheel = (event: WheelEvent) => {
   }
 }
 
+const isTyping = (event: KeyboardEvent) =>
+  event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.metaKey || event.ctrlKey || event.altKey
+
 const onKey = (event: KeyboardEvent) => {
+  if (isTyping(event)) {
+    return
+  }
+  const shift = KEYS[event.key]
+  if (shift && !phone.matches && !scrollsInside(event.target, shift)) {
+    event.preventDefault()
+    const next = SECTIONS[(heading ?? currentIndex()) + shift]
+    if (next) {
+      scrollTo(next.id)
+    }
+    return
+  }
   const section = SECTIONS[Number(event.key)]
-  if (section && !(event.target instanceof HTMLInputElement)) {
+  if (section) {
     scrollTo(section.id)
   }
 }
 
+const openFromHash = () => {
+  history.scrollRestoration = 'manual'
+  const index = indexOf(route.hash)
+  if (!index) {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    return
+  }
+  document.getElementById(SECTIONS[index].id)?.scrollIntoView({ behavior: 'instant' })
+  if (!phone.matches) {
+    heading = index
+    journeyStore.setStep(index)
+    onScroll()
+  }
+}
+
+watch(step, index => {
+  if (route.hash !== hashOf(index)) {
+    router.push({ hash: hashOf(index) })
+  }
+})
+
+watch(() => route.hash, hash => {
+  const index = indexOf(hash)
+  if (index !== step.value) {
+    scrollTo(SECTIONS[index].id)
+  }
+})
+
 onMounted(() => {
+  openFromHash()
   home.value?.querySelectorAll('[data-step]').forEach(section => observer.observe(section))
   window.addEventListener('keydown', onKey)
   window.addEventListener('wheel', onWheel, { passive: false })
@@ -189,55 +225,7 @@ gtm?.trackEvent({
   padding-bottom: 26vh;
 }
 
-.dots {
-  position: fixed;
-  top: 50%;
-  right: clamp(12px, 2.5vw, 32px);
-  z-index: 20;
-  display: grid;
-  gap: 14px;
-  transform: translateY(-50%);
-}
-
-.dot {
-  position: relative;
-  display: block;
-  width: 10px;
-  height: 10px;
-  border: 1px solid rgb(255 255 255 / 0.5);
-  border-radius: 50%;
-  transition: background 0.2s, transform 0.2s;
-}
-
-.dot.active {
-  border-color: #67e8f9;
-  background: #67e8f9;
-  transform: scale(1.3);
-}
-
-.label {
-  position: absolute;
-  top: 50%;
-  right: 22px;
-  font-size: 13px;
-  white-space: nowrap;
-  color: #fff;
-  opacity: 0;
-  transform: translateY(-50%);
-  transition: opacity 0.2s;
-  pointer-events: none;
-}
-
-.dot:hover .label,
-.dot.active .label {
-  opacity: 0.85;
-}
-
 @media (max-width: 760px) {
-  .dots {
-    display: none;
-  }
-
   .home :deep(.screen:not(.hero-screen)) {
     height: auto;
     padding: 12px 0;

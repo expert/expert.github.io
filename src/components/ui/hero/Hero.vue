@@ -21,12 +21,18 @@
         <a class="btn btn-outline text-white" :href="DATA.contact.social.Games.url" target="_blank">Play my games</a>
         <RouterLink class="btn btn-outline text-white hidden sm:inline-flex" to="/resume/">Resume</RouterLink>
       </div>
+      <button class="scroll-cue" aria-label="Scroll to the journey" @click="startJourney">
+        <span class="mouse"><span class="wheel" /></span>
+        <span class="cue-text">Scroll to begin</span>
+        <ChevronDown class="chevron" :size="18" />
+      </button>
     </div>
   </div>
 </div>
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { ChevronDown } from 'lucide-vue-next'
 import { DATA } from '@/data/resume.ts'
 
 const WORDS = ['games', 'interactive 3D', 'web products']
@@ -95,6 +101,70 @@ const startJourney = () => {
   text-decoration-thickness: 3px;
   text-underline-offset: 8px;
   text-decoration-skip-ink: none;
+}
+
+.scroll-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 44px;
+  padding: 8px 16px;
+  color: rgb(255 255 255 / 0.65);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.scroll-cue:hover,
+.scroll-cue:focus-visible {
+  color: #67e8f9;
+}
+
+.mouse {
+  display: flex;
+  justify-content: center;
+  width: 24px;
+  height: 36px;
+  padding-top: 7px;
+  border: 2px solid currentColor;
+  border-radius: 12px;
+}
+
+.wheel {
+  width: 3px;
+  height: 7px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: wheel 1.8s ease-in-out infinite;
+}
+
+.cue-text {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.chevron {
+  margin-top: -4px;
+  animation: drop 1.8s ease-in-out infinite;
+}
+
+@keyframes wheel {
+  0% { opacity: 0; transform: translateY(-3px); }
+  30% { opacity: 1; }
+  70%, 100% { opacity: 0; transform: translateY(9px); }
+}
+
+@keyframes drop {
+  0%, 100% { opacity: 0.4; transform: translateY(-2px); }
+  50% { opacity: 1; transform: translateY(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel,
+  .chevron {
+    animation: none;
+  }
 }
 
 .word-enter-active,
