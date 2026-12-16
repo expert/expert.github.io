@@ -4,6 +4,7 @@ import { watch } from 'vue'
 import { storeToRefs, type StoreGeneric } from 'pinia'
 import { loadModel, type SceneModel } from '../Loader'
 import { DESK } from './Studio'
+import CameraData from '../data/camera.json'
 
 type Device = {
   model: THREE.Object3D
@@ -18,7 +19,7 @@ type Media = {
   video?: HTMLVideoElement
 }
 
-const FACING = Math.PI / 2
+const VIEW = CameraData[4].position
 const LAPTOP = DESK.clone().add(new THREE.Vector3(0.25, 0, 0.3))
 const LAPTOP_SIZE = 0.4
 const STAND = DESK.clone().add(new THREE.Vector3(0, 0, -0.85))
@@ -50,7 +51,9 @@ const screenMaterial = () => new THREE.ShaderMaterial({
     varying vec2 vUv;
     void main() {
       vec2 uv = (vec2(vUv.x, 1.0 - vUv.y) - 0.5) / fit + 0.5;
-      float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+      vec2 edge = fwidth(uv);
+      vec2 mask = smoothstep(-edge, edge, uv) * (1.0 - smoothstep(1.0 - edge, 1.0 + edge, uv));
+      float inside = mask.x * mask.y;
       gl_FragColor = vec4(texture2D(map, clamp(uv, 0.0, 1.0)).rgb * inside * level, 1.0);
       #include <colorspace_fragment>
     }
@@ -134,9 +137,11 @@ const lockScreen = (aspect: number): Media => {
 const box = (width: number, height: number, depth: number, material: THREE.Material) =>
   new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material)
 
+const facing = (point: THREE.Vector3) => Math.atan2(VIEW.x - point.x, VIEW.z - point.z)
+
 const placeLaptop = (laptop: Device) => {
   laptop.model.scale.setScalar(LAPTOP_SIZE)
-  laptop.model.rotation.y = FACING
+  laptop.model.rotation.y = facing(LAPTOP)
   laptop.model.position.copy(LAPTOP)
   return laptop.model
 }
@@ -157,7 +162,7 @@ const placePhone = (phone: Device) => {
   cradle.rotation.x = -PHONE_TILT
   cradle.add(back, lip, phone.model)
   stand.add(base, cradle)
-  stand.rotation.y = FACING
+  stand.rotation.y = facing(STAND)
   stand.position.copy(STAND)
   return stand
 }
