@@ -11,6 +11,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { initializeCamera, animateCamera } from './components/Camera';
 import { initializeDevices } from './components/Devices';
 import { initializeOffice } from './components/Office';
+import { initializeStudio } from './components/Studio';
 import { useJourneyStore  } from '@/stores/journey';
 import router from '@/router';
 
@@ -90,7 +91,10 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 
 	const componentCity = registerComponent(
 		() => initializeCity(world)
-			.then(city => initializeOffice(city, camera, renderer.domElement, journeyStore))
+			.then(city => Promise.all([
+				initializeOffice(city, camera, renderer.domElement, journeyStore),
+				initializeStudio(city)
+			]))
 			.catch(error => console.error(error)),
 		(_, time) => animateCity(time)
 	)
