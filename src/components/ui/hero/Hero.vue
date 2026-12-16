@@ -3,13 +3,11 @@
   <div class="hero-content flex-col lg:flex-row-reverse justify-items-start items-start">
     <div class="flex flex-col items-center">
       <h1 class="text-white w-full text-center text-2xl md:text-5xl font-bold">
-        <span ref="lead" class="side">I build</span>
-        <span class="slot" :style="{ width: slotWidth }">
+        <span ref="lead" class="side">I build</span>{{ ' ' }}<span class="slot" :style="{ width: slotWidth }">
           <Transition name="word" mode="out-in">
             <span :key="word" class="word">{{ word }}</span>
           </Transition>
-        </span>
-        <span ref="tail" class="side">for the web</span>
+        </span>{{ ' ' }}<span ref="tail" class="side">for the web</span>
       </h1>
       <span class="measure text-2xl md:text-5xl font-bold" aria-hidden="true">
         <span v-for="item in WORDS" :key="item" ref="measures">{{ item }}</span>
