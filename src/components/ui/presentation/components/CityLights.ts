@@ -1,17 +1,19 @@
 import * as THREE from 'three'
-import { lamps, paintCityLight, followCity, lightUpShader } from './Lightmap'
+import { lamps, windows as windowGlows, paintCityLight, followCity, lightUpShader, type Glow } from './Lightmap'
 
 type Rgb = [number, number, number]
 type Pixels = { data: Uint8ClampedArray, width: number, height: number }
 type UvTest = (u: number, v: number) => boolean
 type GlowMask = { texture: THREE.Texture, isWindow: UvTest, isSign: UvTest }
+type Pane = { seed: number, center: THREE.Vector3, normal: THREE.Vector3 }
+type Spill = { seed: number, lit: boolean, glow: Glow }
 
 const WINDOW_COLORS: Rgb[] = [[0x4c, 0x87, 0xc9], [0x26, 0x64, 0xac]]
 const HOSPITAL_CROSS_COLORS: Rgb[] = [[0xc6, 0x00, 0x00]]
 const LAMP_COLORS: Rgb[] = [[0xff, 0xad, 0x00]]
 
 const WINDOW_WARM = new THREE.Color(0xffb15e).multiplyScalar(1.25)
-const WINDOW_COOL = new THREE.Color(0x9cc6ff).multiplyScalar(0.9)
+const WINDOW_COOL = new THREE.Color(0xb4d4ff).multiplyScalar(1.05)
 const HOSPITAL_CROSS = new THREE.Color(0xff3b30).multiplyScalar(1.15)
 const LAMP = new THREE.Color(0xffd08a).multiplyScalar(2)
 const LAMP_LIGHT = new THREE.Color(0xffb866)
@@ -24,6 +26,12 @@ const MATTE = 0.85
 const GRASS = 1
 const SHEEN = 0.55
 const PANE_GAP = 2
+const WINDOW_PERIOD = 45
+const WINDOW_SPILL = 0.45
+const WINDOW_SPILL_REACH = 4.5
+const WINDOW_SPILL_AHEAD = 1.8
+const WINDOW_SPILL_HEIGHT = 10
+const WINDOW_CHECK = 0.5
 
 const isVehicle = (mesh: THREE.Object3D) => /WHEEL|^BODY|^Body/.test(mesh.name)
 const isHospital = (mesh: THREE.Object3D) => mesh.name.startsWith('HOSPITAL')
@@ -127,6 +135,18 @@ const assignWindowSeeds = (geometry: THREE.BufferGeometry, isWindow: UvTest) => 
     return vertex
   }
 
+  const position = geometry.getAttribute('position')
+  const touching = new Map<string, number>()
+  const touch = (vertex: number) => {
+    const key = [position.getX(vertex), position.getY(vertex), position.getZ(vertex)].map(value => value.toFixed(2)).join()
+    const other = touching.get(key)
+    if (other === undefined) {
+      touching.set(key, vertex)
+    } else {
+      groups[root(vertex)] = root(other)
+    }
+  }
+
   const panes: number[] = []
   for (let i = 0; i < corners.length; i += 3) {
     const [a, b, c] = [corners[i], corners[i + 1], corners[i + 2]]
@@ -134,6 +154,9 @@ const assignWindowSeeds = (geometry: THREE.BufferGeometry, isWindow: UvTest) => 
       groups[root(b)] = root(a)
       groups[root(c)] = root(a)
       panes.push(a, b, c)
+      touch(a)
+      touch(b)
+      touch(c)
     }
   }
   joinPanes(geometry, panes, root, groups)
@@ -147,6 +170,52 @@ const assignWindowSeeds = (geometry: THREE.BufferGeometry, isWindow: UvTest) => 
     return seedOf.get(group)!
   })
   geometry.setAttribute('glowSeed', new THREE.BufferAttribute(seeds, 1))
+
+  const triangle = new THREE.Triangle()
+  const normal = new THREE.Vector3()
+  const found = new Map<number, Pane & { count: number }>()
+  for (let i = 0; i < panes.length; i += 3) {
+    const group = root(panes[i])
+    const pane = found.get(group) ?? { seed: seeds[panes[i]], center: new THREE.Vector3(), normal: new THREE.Vector3(), count: 0 }
+    triangle.setFromAttributeAndIndices(position, panes[i], panes[i + 1], panes[i + 2])
+    pane.center.add(triangle.getMidpoint(new THREE.Vector3()))
+    pane.normal.add(triangle.getNormal(normal))
+    pane.count++
+    found.set(group, pane)
+  }
+  return [...found.values()].map(({ seed, center, normal, count }) => ({ seed, center: center.divideScalar(count), normal: normal.normalize() }))
+}
+
+const panesOf = new WeakMap<THREE.BufferGeometry, Pane[]>()
+
+const windowPanes = (geometry: THREE.BufferGeometry, isWindow: UvTest) => {
+  if (!panesOf.has(geometry)) {
+    panesOf.set(geometry, assignWindowSeeds(geometry, isWindow))
+  }
+  return panesOf.get(geometry)!
+}
+
+const isWindowLit = (seed: number, seconds: number) =>
+  THREE.MathUtils.euclideanModulo(seed * 5.3 + Math.floor(seconds / WINDOW_PERIOD + seed * 97) * 0.618034, 1) >= 1 - WINDOWS_LIT
+
+const windowColor = (seed: number) => (THREE.MathUtils.euclideanModulo(seed * 7.31, 1) >= 0.88 ? WINDOW_COOL : WINDOW_WARM)
+  .clone()
+  .multiplyScalar(THREE.MathUtils.lerp(0.5, 1, THREE.MathUtils.euclideanModulo(seed * 13.7, 1)) * WINDOW_SPILL)
+
+const spills: Spill[] = []
+const windowTime = { value: 0 }
+let checked = -Infinity
+
+const Spill = ({ seed, center, normal }: Pane, toCity: THREE.Matrix4): Spill | undefined => {
+  const position = center.clone().applyMatrix4(toCity)
+  const facing = normal.clone().transformDirection(toCity)
+  if (position.y > WINDOW_SPILL_HEIGHT || Math.abs(facing.y) > 0.5) {
+    return
+  }
+  facing.setY(0).normalize()
+  const glow = { position: position.addScaledVector(facing, WINDOW_SPILL_AHEAD), color: new THREE.Color(0x000000), radius: WINDOW_SPILL_REACH }
+  windowGlows.push(glow)
+  return { seed, lit: false, glow }
 }
 
 const glowMaterial = (source: THREE.MeshStandardMaterial, mask: GlowMask, signColor: THREE.Color, surface: THREE.Texture) => {
@@ -163,6 +232,8 @@ const glowMaterial = (source: THREE.MeshStandardMaterial, mask: GlowMask, signCo
     shader.uniforms.windowWarm = { value: WINDOW_WARM }
     shader.uniforms.windowCool = { value: WINDOW_COOL }
     shader.uniforms.windowsLit = { value: WINDOWS_LIT }
+    shader.uniforms.windowTime = windowTime
+    shader.uniforms.windowPeriod = { value: WINDOW_PERIOD }
     shader.uniforms.signColor = { value: signColor }
 
     shader.vertexShader = shader.vertexShader
@@ -178,13 +249,15 @@ uniform vec3 windowWarm;
 uniform vec3 windowCool;
 uniform vec3 signColor;
 uniform float windowsLit;
+uniform float windowTime;
+uniform float windowPeriod;
 uniform float sheen;
 varying float vGlowSeed;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 float shiny = texture2D(roughnessMap, vRoughnessMapUv).r * smoothstep(0.7, 0.95, vCityUp);
 roughnessFactor = mix(roughnessFactor, sheen, shiny);`)
       .replace('#include <emissivemap_fragment>', `vec4 glowMask = texture2D(emissiveMap, vEmissiveMapUv);
-float lit = step(1.0 - windowsLit, vGlowSeed);
+float lit = step(1.0 - windowsLit, fract(vGlowSeed * 5.3 + floor(windowTime / windowPeriod + vGlowSeed * 97.0) * 0.618034));
 vec3 windowColor = mix(windowWarm, windowCool, step(0.88, fract(vGlowSeed * 7.31)));
 windowColor *= mix(0.5, 1.0, fract(vGlowSeed * 13.7));
 totalEmissiveRadiance = windowColor * lit * glowMask.r + signColor * glowMask.g;`)
@@ -251,11 +324,18 @@ const lightUpCity = (city: THREE.Object3D) => {
   const hospitalMaterial = glowMaterial(source, hospital, HOSPITAL_CROSS, surface)
   const lampMaterial = glowMaterial(source, lampMask, LAMP, surface)
   const follow = followCity(city)
+  const fromCity = city.matrixWorld.clone().invert()
 
   meshes
     .filter(mesh => !isVehicle(mesh) && !isTennisCourt(mesh))
     .forEach(mesh => {
-      assignWindowSeeds(mesh.geometry, windows.isWindow)
+      const toCity = fromCity.clone().multiply(mesh.matrixWorld)
+      windowPanes(mesh.geometry, windows.isWindow).forEach(pane => {
+        const spill = Spill(pane, toCity)
+        if (spill) {
+          spills.push(spill)
+        }
+      })
       mesh.onBeforeRender = follow
       if (isHospital(mesh)) {
         mesh.material = hospitalMaterial
@@ -274,4 +354,25 @@ const lightUpCity = (city: THREE.Object3D) => {
   paintCityLight()
 }
 
-export { lightUpCity, readPixels, matches, type Rgb }
+const animateCityLights = (time: number) => {
+  const seconds = time / 1000
+  windowTime.value = seconds
+  if (seconds - checked < WINDOW_CHECK) {
+    return
+  }
+  checked = seconds
+  let changed = false
+  for (const spill of spills) {
+    const lit = isWindowLit(spill.seed, seconds)
+    if (lit !== spill.lit) {
+      spill.lit = lit
+      spill.glow.color.copy(lit ? windowColor(spill.seed) : new THREE.Color(0x000000))
+      changed = true
+    }
+  }
+  if (changed) {
+    paintCityLight()
+  }
+}
+
+export { lightUpCity, animateCityLights, readPixels, matches, type Rgb }

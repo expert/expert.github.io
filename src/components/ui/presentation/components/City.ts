@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { loadModel, type SceneModel } from '../Loader'
-import { lightUpCity } from './CityLights'
+import { lightUpCity, animateCityLights } from './CityLights'
 import { initializeTraffic, animateTraffic } from './Traffic'
 import { bakeCityShade } from './Lightmap'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -101,6 +101,7 @@ const initializeCity = (world: THREE.Object3D) =>
 
 const animateCity = (time: number) => {
   animateTraffic(time)
+  animateCityLights(time)
 }
 
 export { initializeCity, animateCity, bakeCity }

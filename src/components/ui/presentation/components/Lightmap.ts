@@ -27,6 +27,7 @@ lightTexture.colorSpace = THREE.SRGBColorSpace
 
 const lamps: Glow[] = []
 const signals: Glow[] = []
+const windows: Glow[] = []
 
 const cityUniforms = {
   cityLight: { value: lightTexture as THREE.Texture },
@@ -63,6 +64,7 @@ const paintCityLight = () => {
   context.globalCompositeOperation = 'lighter'
   lamps.forEach(paintGlow)
   signals.filter(({ color }) => color.getHex() > 0).forEach(paintGlow)
+  windows.filter(({ color }) => color.getHex() > 0).forEach(paintGlow)
   lightTexture.needsUpdate = true
 }
 
@@ -202,4 +204,4 @@ ${cityFragment}`)
 ${cityLighting}`)
 }
 
-export { lamps, signals, paintCityLight, followCity, bakeCityShade, lightUpShader, type Glow }
+export { lamps, signals, windows, paintCityLight, followCity, bakeCityShade, lightUpShader, type Glow }
