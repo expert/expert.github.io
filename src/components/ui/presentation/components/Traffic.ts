@@ -6,9 +6,19 @@ type Car = {
   body: THREE.Group
   axis: 'x' | 'z'
   direction: number
+  street: number
+  lane: number
   start: number
   speed: number
-  range: [number, number]
+  ends: [number, number]
+  yaw: number
+}
+
+type Pose = {
+  along: number
+  across: number
+  forward: number
+  aside: number
 }
 
 type Signal = {
@@ -26,9 +36,12 @@ const STREETS = {
   x: [-270, -216, -126, -18, 90, 180],
   z: [-198, -126, -9, 108, 207, 306]
 }
-const RANGE = { x: [-272, 192] as [number, number], z: [-200, 308] as [number, number] }
+const ENDS = {
+  x: [STREETS.x[0], STREETS.x[STREETS.x.length - 1]] as [number, number],
+  z: [STREETS.z[0], STREETS.z[STREETS.z.length - 1]] as [number, number]
+}
 const LANE_REACH = 8
-const FADE = 24
+const CAR_REACH = 4
 const SPEED = [4.5, 7.5]
 
 const BULBS: Rgb[][] = [[[0xc6, 0x00, 0x00]], [[0xff, 0xad, 0x00]], [[0x00, 0xc0, 0x46]]]
@@ -155,8 +168,21 @@ const beamGeometry = (width: number) => new THREE.PlaneGeometry(width, BEAM_LENG
   .rotateY(Math.PI)
   .translate(0, 0, BEAM_LENGTH / 2)
 
-const Car = (mesh: THREE.Mesh, parent: THREE.Object3D, beam: THREE.Material): Car | undefined => {
-  const box = new THREE.Box3().setFromObject(mesh)
+const centerOf = (mesh: THREE.Mesh) => new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3())
+
+const byCar = (meshes: THREE.Mesh[]) => meshes.reduce<{ center: THREE.Vector3, parts: THREE.Mesh[] }[]>((groups, mesh) => {
+  const center = centerOf(mesh)
+  const group = groups.find(group => group.center.distanceTo(center) < CAR_REACH)
+  if (group) {
+    group.parts.push(mesh)
+  } else {
+    groups.push({ center, parts: [mesh] })
+  }
+  return groups
+}, [])
+
+const Car = (parts: THREE.Mesh[], parent: THREE.Object3D, beam: THREE.Material): Car | undefined => {
+  const box = parts.reduce((box, part) => box.union(new THREE.Box3().setFromObject(part)), new THREE.Box3())
   const center = parent.worldToLocal(box.getCenter(new THREE.Vector3()))
   const size = box.getSize(new THREE.Vector3()).divideScalar(parent.getWorldScale(new THREE.Vector3()).x)
   const axis = size.z > size.x ? 'z' : 'x'
@@ -174,7 +200,7 @@ const Car = (mesh: THREE.Mesh, parent: THREE.Object3D, beam: THREE.Material): Ca
   const body = new THREE.Group()
   body.position.copy(center)
   parent.add(body)
-  body.attach(mesh)
+  parts.forEach(part => body.attach(part))
 
   const forward = new THREE.Vector3().setComponent(axis === 'z' ? 2 : 0, direction)
   const sideways = new THREE.Vector3(forward.z, 0, -forward.x)
@@ -194,13 +220,19 @@ const Car = (mesh: THREE.Mesh, parent: THREE.Object3D, beam: THREE.Material): Ca
   pool.position.copy(lamp(length / 2 - 0.3, 0, 0.15))
   body.add(pool)
 
+  const ends = ENDS[axis]
+  const first = direction > 0 ? ends[0] : ends[1]
+
   return {
     body,
     axis,
     direction,
-    start: center[axis],
-    speed: THREE.MathUtils.lerp(SPEED[0], SPEED[1], laneShare(street, side)),
-    range: RANGE[axis]
+    street,
+    lane: center[across] - street,
+    start: THREE.MathUtils.clamp(direction * (center[axis] - first), 0, ends[1] - ends[0]),
+    speed: THREE.MathUtils.lerp(SPEED[0], SPEED[1], laneShare(street, 0)),
+    ends,
+    yaw: Math.atan2(forward.x, forward.z)
   }
 }
 
@@ -217,8 +249,8 @@ export const initializeTraffic = (city: THREE.Object3D) => {
   })
 
   const beam = beamMaterial()
-  meshes.filter(isCar).forEach(mesh => {
-    const car = Car(mesh, city, beam)
+  byCar(meshes.filter(isCar)).forEach(({ parts }) => {
+    const car = Car(parts, city, beam)
     if (car) {
       cars.push(car)
     }
@@ -247,16 +279,52 @@ const phaseOf = (seconds: number) => {
   return [1, 1, 0]
 }
 
+const pose: Pose = { along: 0, across: 0, forward: 0, aside: 0 }
+
+const poseOf = ({ direction, street, lane, ends }: Car, travelled: number) => {
+  const span = ends[1] - ends[0]
+  const radius = Math.max(Math.abs(lane), 1)
+  const turn = Math.PI * radius
+  const first = direction > 0 ? ends[0] : ends[1]
+  const last = direction > 0 ? ends[1] : ends[0]
+  const distance = THREE.MathUtils.euclideanModulo(travelled, 2 * (span + turn))
+
+  if (distance < span) {
+    return Object.assign(pose, { along: first + direction * distance, across: street + lane, forward: direction, aside: 0 })
+  }
+  if (distance < span + turn) {
+    const angle = (distance - span) / radius
+    return Object.assign(pose, {
+      along: last + direction * radius * Math.sin(angle),
+      across: street + lane * Math.cos(angle),
+      forward: direction * Math.cos(angle),
+      aside: -Math.sign(lane) * Math.sin(angle)
+    })
+  }
+  if (distance < 2 * span + turn) {
+    return Object.assign(pose, { along: last - direction * (distance - span - turn), across: street - lane, forward: -direction, aside: 0 })
+  }
+  const angle = (distance - 2 * span - turn) / radius
+  return Object.assign(pose, {
+    along: first - direction * radius * Math.sin(angle),
+    across: street - lane * Math.cos(angle),
+    forward: -direction * Math.cos(angle),
+    aside: Math.sign(lane) * Math.sin(angle)
+  })
+}
+
+const placeCar = (car: Car, seconds: number) => {
+  const { along, across, forward, aside } = poseOf(car, car.start + car.speed * seconds)
+  const isAlongX = car.axis === 'x'
+  car.body.position.x = isAlongX ? along : across
+  car.body.position.z = isAlongX ? across : along
+  car.body.rotation.y = Math.atan2(isAlongX ? forward : aside, isAlongX ? aside : forward) - car.yaw
+}
+
 export const animateTraffic = (time: number) => {
   const seconds = time / 1000
   for (const car of cars) {
-    const [from, to] = car.range
-    const travelled = car.start - from + car.direction * car.speed * seconds
-    const span = to - from
-    const along = from + THREE.MathUtils.euclideanModulo(travelled, span)
-    car.body.position[car.axis] = along
-    const fade = THREE.MathUtils.smoothstep(along - from, 0, FADE) * THREE.MathUtils.smoothstep(to - along, 0, FADE)
-    car.body.scale.setScalar(Math.max(fade, 0.0001))
+    placeCar(car, seconds)
   }
   for (const signal of signals) {
     signal.lit.fromArray(phaseOf(seconds + signal.offset))
