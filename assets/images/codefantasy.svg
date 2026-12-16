@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- "cf" inside the ring motif: mono c + display f, on sunlit concrete. -->
-  <rect width="64" height="64" rx="14" fill="#f7f0e6"/>
-  <circle cx="32" cy="32" r="23" fill="none" stroke="#f0c85a" stroke-width="5"/>
-  <text x="32" y="42" text-anchor="middle"
-        font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="26" font-weight="600"
-        fill="#1e2a4a">c<tspan font-family="Baloo 2, Trebuchet MS, system-ui, sans-serif" font-weight="800">f</tspan></text>
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <!-- The CodeFantasy mark: code braces around a play button. Indigo tile, cream braces, orange play. -->
+  <rect width="100" height="100" rx="22" fill="#22273F"/>
+  <g fill="none" stroke="#FAF2E6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M34 27H31Q24 27 24 34V43Q24 49 17 50Q24 51 24 57V66Q24 73 31 73H34"/>
+    <path d="M66 27H69Q76 27 76 34V43Q76 49 83 50Q76 51 76 57V66Q76 73 69 73H66"/>
+  </g>
+  <path d="M43 38L43 62L64 50Z" fill="#FB6C2B" stroke="#FB6C2B" stroke-width="7" stroke-linejoin="round"/>
 </svg>
