@@ -230,9 +230,10 @@ const divePath = ({ from, fromTarget, to, target, through, fromScale, toScale }:
   const endLook = target.clone().sub(inWorld(focus, toScale))
 
   const place = (progress: number, scale: number, position: THREE.Vector3, look: THREE.Vector3) => {
+    const away = inward ? progress ** 3 : 1 - (1 - progress) ** 2
     position.copy(inWorld(anchorAt(progress), scale))
       .addScaledVector(startOffset, (1 - progress) ** 3)
-      .addScaledVector(endOffset, progress ** 3)
+      .addScaledVector(endOffset, away)
     look.copy(inWorld(focus, scale))
       .addScaledVector(startLook, (1 - progress) ** 3)
       .addScaledVector(endLook, progress ** 3)
@@ -254,6 +255,7 @@ const movementCamera: MovementCameraType = (camera, controls, cameraSteps, ready
   let flight: gsap.core.Tween | undefined
   let current = 0
   let wanted = 0
+  const looking = controls.target.clone()
 
   const fly = (step: number) => {
     if (isNone(cameraSteps)) {
@@ -273,7 +275,7 @@ const movementCamera: MovementCameraType = (camera, controls, cameraSteps, ready
     const path = flightPath(from, destination, through)
     const dive = fromDescent !== toDescent && divePath({
       from,
-      fromTarget: controls.target.clone(),
+      fromTarget: flight?.isActive() ? looking.clone() : controls.target.clone(),
       to: destination,
       target,
       through,
@@ -287,6 +289,7 @@ const movementCamera: MovementCameraType = (camera, controls, cameraSteps, ready
     const toFov = stepInfo.value.fov ?? JOURNEY_FOV
     const progress = { value: 0 }
     const lookPoint = new THREE.Vector3()
+    const reach = destination.distanceTo(target)
 
     flight?.kill()
     controls.enabled = false
@@ -301,9 +304,10 @@ const movementCamera: MovementCameraType = (camera, controls, cameraSteps, ready
           dive.place(progress.value, scaleAt(descent.value), camera.position, lookPoint)
         } else {
           path.getPoint(progress.value, camera.position)
-          lookPoint.copy(camera.position).add(directionOf(lerpHeading(fromHeading, toHeading, progress.value)))
+          lookPoint.copy(camera.position).addScaledVector(directionOf(lerpHeading(fromHeading, toHeading, progress.value)), reach)
         }
         camera.lookAt(lookPoint)
+        looking.copy(lookPoint)
         camera.fov = THREE.MathUtils.lerp(fromFov, toFov, progress.value)
         camera.updateProjectionMatrix()
       },

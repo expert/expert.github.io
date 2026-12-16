@@ -8,7 +8,7 @@ const CHISINAU = { lat: 47.01, lon: 28.86 }
 const SWAY = 0.35
 const HERO_SCALE = 0.02
 const SINK = 2
-const WORLD_FROM = 0.12
+const WORLD_FROM = 0.4
 const UP = new THREE.Vector3(0, 1, 0)
 
 export const PIVOT = new THREE.Vector3(150, 0, -122)
@@ -153,7 +153,7 @@ export const initializeGlobe = (scene: THREE.Scene, world: THREE.Object3D) => {
     fading(ocean.material, 0.55, 0.9),
     fading(land.material, 0.55, 0.9),
     fading(atmosphere.material, 0.3, 0.7),
-    ...pin.children.map(part => fading((part as THREE.Mesh).material as THREE.Material, 0.1, 0.45))
+    ...pin.children.map(part => fading((part as THREE.Mesh).material as THREE.Material, 0.1, WORLD_FROM))
   ]
 
   return { globe, pin, ring, world, align, fades }
@@ -188,10 +188,10 @@ export const animateGlobe = (
   for (const { material, from, to } of fades) {
     setOpacity(material, 1 - smoothstep(from, to, descent.value))
   }
-  pin.visible = descent.value < 0.45
+  pin.visible = descent.value < WORLD_FROM
 
   const pulse = (seconds * 0.6) % 1
   ring.scale.setScalar(1 + pulse * 3)
   const ringMaterial = ring.material as THREE.MeshBasicMaterial
-  ringMaterial.opacity = (1 - pulse) * (1 - smoothstep(0.1, 0.45, descent.value))
+  ringMaterial.opacity = (1 - pulse) * (1 - smoothstep(0.1, WORLD_FROM, descent.value))
 }
