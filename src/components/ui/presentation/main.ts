@@ -39,7 +39,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 	const journeyStore = store()
 	const getSize = windowSize()
 
-	const renderer = new THREE.WebGLRenderer({ antialias: true });
+	const renderer = new THREE.WebGLRenderer({ antialias: false });
 	renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 	if(getSize) {
 		setTimeout(onWindowResize, 100)
@@ -73,9 +73,11 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 
 	let camera: THREE.PerspectiveCamera;
 	let composer: EffectComposer;
+	let markReady: () => void = () => {};
+	const ready = new Promise<void>(resolve => markReady = resolve);
 	const cameraComponent = registerComponent(
 		() => {
-			const initialized = initializeCamera(scene, renderer, panelGUI, journeyStore)
+			const initialized = initializeCamera(scene, renderer, panelGUI, journeyStore, ready)
 			camera = initialized.camera
 			composer = createComposer(renderer, scene, camera)
 			return initialized
@@ -87,7 +89,12 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 	
 	const componentGlobe = registerComponent(
 		() => initializeGlobe(scene, world),
-		(globe, time) => animateGlobe(globe, time)
+		(globe, time) => {
+			animateGlobe(globe, time)
+			if (journeyStore.inCity !== world.visible) {
+				journeyStore.setInCity(world.visible)
+			}
+		}
 	)
 
 	const devices = initializeDevices(world, journeyStore);
@@ -100,7 +107,8 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 			]).then(() => bakeCity(city, renderer)))
 			.then(() => devices)
 			.then(() => warmUp(composer, scene, camera, world))
-			.catch(error => console.error(error)),
+			.catch(error => console.error(error))
+			.finally(markReady),
 		(_, time) => animateCity(time)
 	)
 
@@ -124,12 +132,12 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 
 	function animate(time: number) {
 		stats?.update()
-		componentNight(time)
-		cameraComponent(time)
 		componentGlobe(time)
+		componentNight(time)
 		componentIsland(time)
 		componentHome(time)
 		componentCity(time)
+		cameraComponent(time)
 
 		if (!drawn) {
 			drawn = true

@@ -110,7 +110,8 @@ const initializeCamera = (
   scene: THREE.Scene, 
   renderer: THREE.WebGLRenderer,
   panelGUI: GUI | undefined,
-  store: StoreGeneric
+  store: StoreGeneric,
+  ready: Promise<void>
 ): { 
   camera: THREE.PerspectiveCamera,
   manager: ReturnType<typeof cameraManager>
@@ -123,7 +124,7 @@ const initializeCamera = (
   controls.update()
   const cameraSteps = cameraInfo(CameraData)
 
-  const cameraFlow = movementCamera(camera, controls, cameraSteps);
+  const cameraFlow = movementCamera(camera, controls, cameraSteps, ready);
   const manager = cameraManager(cameraSteps, cameraFlow);
   const { step } = storeToRefs(store) 
 
@@ -154,7 +155,12 @@ const animateCamera = (
   composer.render();
 }
 
-type MovementCameraType = (camera: THREE.PerspectiveCamera, controls: OrbitControls, cameraSteps: ReturnType<typeof cameraInfo>) => (step: number) => void
+type MovementCameraType = (
+  camera: THREE.PerspectiveCamera,
+  controls: OrbitControls,
+  cameraSteps: ReturnType<typeof cameraInfo>,
+  ready: Promise<void>
+) => (step: number) => void
 type Heading = {
   yaw: number,
   pitch: number
@@ -244,11 +250,12 @@ const flightDuration = (path: THREE.Curve<THREE.Vector3>) => THREE.MathUtils.cla
 
 const waypoints = (step: Option<CameraStep>) => isNone(step) ? [] : (step.value.through ?? []).map(toVector)
 
-const movementCamera: MovementCameraType = (camera, controls, cameraSteps) => {
+const movementCamera: MovementCameraType = (camera, controls, cameraSteps, ready) => {
   let flight: gsap.core.Tween | undefined
   let current = 0
+  let wanted = 0
 
-  return (step: number) => {
+  const fly = (step: number) => {
     if (isNone(cameraSteps)) {
       return
     }
@@ -304,6 +311,15 @@ const movementCamera: MovementCameraType = (camera, controls, cameraSteps) => {
         controls.target.copy(target)
         controls.enabled = true
         controls.update()
+      }
+    })
+  }
+
+  return (step: number) => {
+    wanted = step
+    ready.then(() => {
+      if (step === wanted) {
+        fly(step)
       }
     })
   }

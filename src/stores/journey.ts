@@ -19,6 +19,10 @@ export const useJourneyStore = defineStore('journey', () => {
   const setOffice = function(company: string | null) {
     office.value = company
   }
+  const inCity = ref(false)
+  const setInCity = function(value: boolean) {
+    inCity.value = value
+  }
 
-  return { step, name, doubleCount, setStep, media, setMedia, office, setOffice }
+  return { step, name, doubleCount, setStep, media, setMedia, office, setOffice, inCity, setInCity }
 })

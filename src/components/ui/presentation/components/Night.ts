@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import skyVertex from '../shaders/sky.vertex.glsl'
 import skyFragment from '../shaders/sky.fragment.glsl'
+import { inWorld } from './Globe'
 
 const MOON_DIRECTION = new THREE.Vector3(-0.92, 0.32, -0.36).normalize()
 const HORIZON_COLOR = 0x16244a
@@ -17,9 +18,17 @@ const ENVIRONMENT = 1.4
 
 type Night = {
   sky: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>
-  renderer: THREE.WebGLRenderer
+  moon: THREE.DirectionalLight
   world: THREE.Object3D
-  shadows: { scale: number }
+  shadows: Shadows
+}
+
+type Shadows = {
+  scale: number
+  position: THREE.Vector3
+  target: THREE.Vector3
+  bounds: Pick<THREE.OrthographicCamera, 'left' | 'right' | 'top' | 'bottom' | 'near' | 'far'>
+  normalBias: number
 }
 
 const Sky = () => {
@@ -103,14 +112,39 @@ const initializeNight = (scene: THREE.Scene, renderer: THREE.WebGLRenderer, worl
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.VSMShadowMap
   renderer.shadowMap.autoUpdate = false
-  return { sky, renderer, world, shadows: { scale: 0 } }
+  return { sky, moon, world, shadows: shadowsOf(moon) }
 }
 
-const animateNight = ({ sky, renderer, world, shadows }: Night, time: number): void => {
+const shadowsOf = (moon: THREE.DirectionalLight): Shadows => {
+  const { left, right, top, bottom, near, far } = moon.shadow.camera
+  return {
+    scale: 1,
+    position: moon.position.clone(),
+    target: moon.target.position.clone(),
+    bounds: { left, right, top, bottom, near, far },
+    normalBias: moon.shadow.normalBias
+  }
+}
+
+const scaleShadows = (moon: THREE.DirectionalLight, shadows: Shadows, scale: number) => {
+  moon.position.copy(inWorld(shadows.position, scale))
+  moon.target.position.copy(inWorld(shadows.target, scale))
+  const camera = moon.shadow.camera
+  for (const [side, value] of Object.entries(shadows.bounds)) {
+    camera[side as keyof Shadows['bounds']] = value * scale
+  }
+  camera.updateProjectionMatrix()
+  moon.updateMatrixWorld()
+  moon.target.updateMatrixWorld()
+  moon.shadow.updateMatrices(moon)
+  moon.shadow.normalBias = shadows.normalBias * scale
+  shadows.scale = scale
+}
+
+const animateNight = ({ sky, moon, world, shadows }: Night, time: number): void => {
   sky.material.uniforms.time.value = time / 1000
   if (world.scale.x !== shadows.scale) {
-    renderer.shadowMap.needsUpdate = true
-    shadows.scale = world.scale.x
+    scaleShadows(moon, shadows, world.scale.x)
   }
 }
 
