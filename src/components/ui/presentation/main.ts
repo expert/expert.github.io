@@ -67,7 +67,7 @@ export const initialize = (elRef: Ref, store: typeof useJourneyStore) => {
 	const panelGUI = undefined;
 
 	const componentNight = registerComponent(
-		() => initializeNight(scene),
+		() => initializeNight(scene, renderer, world),
 		(night, time) => animateNight(night, time)
 	)
 

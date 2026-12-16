@@ -251,6 +251,12 @@ const initializeStudio = async (city: THREE.Object3D) => {
     Promise.all(PIECES.map(placePiece))
   ])
   studio.add(shell(floor), ...posters, ...pieces)
+  studio.traverse(child => {
+    if (child instanceof THREE.Mesh) {
+      child.castShadow = true
+      child.receiveShadow = true
+    }
+  })
 }
 
 export { initializeStudio, DESK }

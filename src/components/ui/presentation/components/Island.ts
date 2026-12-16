@@ -190,6 +190,8 @@ export const initializeIsland = (world: THREE.Object3D): Island => {
   const rock = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95 })
   const boulder = new THREE.MeshStandardMaterial({ color: WET_COLOR, flatShading: true, roughness: 0.8 })
   const cliffs = new THREE.Mesh(cliffGeometry(), rock)
+  cliffs.castShadow = true
+  cliffs.receiveShadow = true
   const sea = Sea()
   world.add(cliffs, Boulders(boulder), sea)
   return { sea, world }
